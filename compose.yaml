@@ -1,0 +1,11 @@
+services:
+  web:
+    image: znanie:local
+    build: .
+    ports:
+      - "127.0.0.1:5005:8080"
+    volumes:
+      - znanie-data:/app/storage
+
+volumes:
+  znanie-data:

@@ -1,0 +1,8 @@
+**
+!Znanie/
+!Znanie/**
+**/bin/
+**/obj/
+**/*.db
+**/*.db-*
+**/.vs/

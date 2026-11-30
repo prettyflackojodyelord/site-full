@@ -1,12 +1,16 @@
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Znanie.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
-var databasePath = Path.Combine(builder.Environment.ContentRootPath, "znanie.db");
+var databasePath = Path.GetFullPath(
+    builder.Configuration["Store:DatabasePath"] ?? "znanie.db",
+    builder.Environment.ContentRootPath);
+var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
 builder.Services.AddDbContext<StoreDbContext>(options =>
-    options.UseSqlite($"Data Source={databasePath}"));
+    options.UseSqlite(connectionString));
 
 var app = builder.Build();
 
@@ -28,12 +32,19 @@ using (var scope = app.Services.CreateScope())
 
 if (args.Contains("--initialize-db")) return;
 
+var useHttpsRedirection = app.Configuration.GetValue("HttpsRedirection:Enabled", true);
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    app.UseHsts();
+    if (useHttpsRedirection)
+    {
+        app.UseHsts();
+    }
 }
-app.UseHttpsRedirection();
+if (useHttpsRedirection)
+{
+    app.UseHttpsRedirection();
+}
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
