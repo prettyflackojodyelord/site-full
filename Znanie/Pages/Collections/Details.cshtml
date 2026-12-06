@@ -1,0 +1,38 @@
+@page "/collections/{slug}"
+@model Znanie.Pages.Collections.DetailsModel
+<div class="container" style="padding-top:24px">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span>›</span>
+        <span>@Model.Collection.Title</span>
+    </nav>
+</div>
+<section class="section" style="padding-top:12px">
+    <div class="container">
+        <div class="section-heading">
+            <div class="section-heading__copy">
+                <p class="eyebrow">Тематическая подборка</p>
+                <h1>@Model.Collection.Title</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.Collection.Description))
+                {
+                    <p class="muted">@Model.Collection.Description</p>
+                }
+                <p class="muted">@Model.Books.Count книг</p>
+            </div>
+            <a class="text-link" href="/">На главную</a>
+        </div>
+        @if (Model.Books.Count == 0)
+        {
+            <div class="empty-state"><h2>Пока пусто</h2><p class="muted">В этой подборке ещё нет книг.</p></div>
+        }
+        else
+        {
+            <div class="book-grid">
+                @foreach (var book in Model.Books)
+                {
+                    <partial name="_BookCard" model="book" />
+                }
+            </div>
+        }
+    </div>
+</section>

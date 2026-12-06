@@ -1,0 +1,10 @@
+@model Znanie.ViewComponents.MenuViewModel
+@{
+    var navId = string.IsNullOrEmpty(Model.Id) ? null : Model.Id;
+}
+<nav class="@Model.CssClass" id="@navId" aria-label="@Model.AriaLabel">
+    @foreach (var item in Model.Items)
+    {
+        <a class="site-nav__link @item.CssClass" href="@item.Url" aria-current="@(item.IsCurrent ? "page" : null)">@item.Title</a>
+    }
+</nav>

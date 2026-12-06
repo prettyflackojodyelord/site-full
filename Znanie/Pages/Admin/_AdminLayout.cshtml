@@ -1,0 +1,43 @@
+@{
+    Layout = null;
+    var displayName = User.FindFirst("display_name")?.Value ?? User.Identity?.Name ?? "Сотрудник";
+    var path = Context.Request.Path.Value ?? "/admin";
+    string NavClass(string prefix, bool exact = false) =>
+        path.Equals(prefix, StringComparison.OrdinalIgnoreCase)
+        || (!exact && path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase))
+            ? "admin-nav__link is-active"
+            : "admin-nav__link";
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] ?? "Админка") — «Знание»</title>
+    <link rel="stylesheet" href="/css/admin.css" asp-append-version="true">
+</head>
+<body class="admin">
+    <header class="admin-top">
+        <a class="admin-brand" href="/admin">Знание<span>админка</span></a>
+        <nav class="admin-nav" aria-label="Разделы админки">
+            <a class="@NavClass("/admin", exact: true)" href="/admin">Обзор</a>
+            <a class="@NavClass("/admin/menu")" href="/admin/menu">Меню</a>
+            <a class="@NavClass("/admin/content")" href="/admin/content">Контент</a>
+            <a class="@NavClass("/admin/books")" href="/admin/books">Книги</a>
+            <a class="@NavClass("/admin/collections")" href="/admin/collections">Подборки</a>
+            <a class="@NavClass("/admin/templates")" href="/admin/templates">Шаблоны</a>
+            <a class="admin-nav__link admin-nav__link--muted" href="/" target="_blank" rel="noopener">Витрина ↗</a>
+        </nav>
+        <div class="admin-user">
+            <span class="admin-user__name">@displayName</span>
+            <form method="post" asp-page="/Account/Logout">
+                <button class="admin-user__logout" type="submit">Выйти</button>
+            </form>
+        </div>
+    </header>
+    <main class="admin-main">
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

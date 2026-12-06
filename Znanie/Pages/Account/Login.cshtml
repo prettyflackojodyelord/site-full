@@ -1,0 +1,42 @@
+@page
+@model LoginModel
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход в админку — «Знание»</title>
+    <link rel="stylesheet" href="/css/admin.css" asp-append-version="true">
+</head>
+<body class="auth-page">
+    <main class="auth-card">
+        <p class="auth-card__brand">Знание</p>
+        <h1>Вход для сотрудников</h1>
+        <p class="auth-card__hint">Админка доступна только сотрудникам магазина.</p>
+
+        <form method="post" class="auth-form">
+            <input type="hidden" asp-for="ReturnUrl">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <p class="form-error" role="alert">@Model.ErrorMessage</p>
+            }
+            <label class="field">
+                <span>Логин</span>
+                <input asp-for="Input.UserName" autocomplete="username" autofocus>
+                <span class="field__error" asp-validation-for="Input.UserName"></span>
+            </label>
+            <label class="field">
+                <span>Пароль</span>
+                <input asp-for="Input.Password" autocomplete="current-password">
+                <span class="field__error" asp-validation-for="Input.Password"></span>
+            </label>
+            <button class="button button--primary" type="submit">Войти</button>
+        </form>
+
+        <p class="auth-card__back"><a href="/">← Вернуться на витрину</a></p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+@page
+@model Znanie.Pages.Admin.Books.EditModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.IsNew ? "Новая книга" : "Редактирование книги";
+}
+<div class="admin-head">
+    <div>
+        <h1>@(Model.IsNew ? "Новая книга" : "Редактирование книги")</h1>
+        <p>@(Model.IsNew ? "Заполните карточку и сохраните." : $"Идентификатор: {Model.Id}")</p>
+    </div>
+    <a class="button button--ghost" asp-page="./Index">← К списку</a>
+</div>
+
+<form method="post" class="admin-card">
+    <div asp-validation-summary="All" class="form-error"></div>
+    <input type="hidden" asp-for="Id">
+    <input type="hidden" asp-for="Input.Version">
+
+    <div class="form-row">
+        @if (Model.IsNew)
+        {
+            <label class="field" style="flex:1 1 200px">
+                <span>Идентификатор</span>
+                <input asp-for="Input.Id" autocomplete="off" placeholder="new-book">
+                <span class="field__error" asp-validation-for="Input.Id"></span>
+            </label>
+        }
+        <label class="field" style="flex:2 1 260px">
+            <span>Название</span>
+            <input asp-for="Input.Title" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Title"></span>
+        </label>
+        <label class="field" style="flex:2 1 220px">
+            <span>Автор</span>
+            <input asp-for="Input.Author" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Author"></span>
+        </label>
+    </div>
+
+    <div class="form-row" style="margin-top:14px">
+        <label class="field" style="flex:2 1 220px">
+            <span>Жанр</span>
+            <select asp-for="Input.Genre">
+                <option value="">— выберите —</option>
+                @foreach (var genre in Model.Genres)
+                {
+                    <option value="@genre.Id">@genre.Label</option>
+                }
+            </select>
+            <span class="field__error" asp-validation-for="Input.Genre"></span>
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Год</span>
+            <input asp-for="Input.Year" type="number" min="0" max="2100">
+            <span class="field__error" asp-validation-for="Input.Year"></span>
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Страниц</span>
+            <input asp-for="Input.Pages" type="number" min="0">
+            <span class="field__error" asp-validation-for="Input.Pages"></span>
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Рейтинг</span>
+            <input asp-for="Input.Rating" type="number" min="0" max="5" step="0.1">
+            <span class="field__error" asp-validation-for="Input.Rating"></span>
+        </label>
+    </div>
+
+    <div class="form-row" style="margin-top:14px">
+        <label class="field" style="flex:0 1 150px">
+            <span>Цена, ₽</span>
+            <input asp-for="Input.Price" type="number" min="0" step="1">
+            <span class="field__error" asp-validation-for="Input.Price"></span>
+        </label>
+        <label class="field" style="flex:0 1 150px">
+            <span>Старая цена, ₽</span>
+            <input asp-for="Input.OldPrice" type="number" min="0" step="1">
+            <span class="field__error" asp-validation-for="Input.OldPrice"></span>
+        </label>
+        <label class="field" style="flex:1 1 200px">
+            <span>Переплёт</span>
+            <input asp-for="Input.CoverType" autocomplete="off">
+        </label>
+        <label class="field" style="flex:2 1 260px">
+            <span>Обложка</span>
+            <input asp-for="Input.Cover" autocomplete="off" placeholder="assets/covers/1984.jpg или https://…">
+        </label>
+    </div>
+
+    <div class="form-row" style="margin-top:14px">
+        <label class="field" style="flex:1 1 100%">
+            <span>Описание</span>
+            <textarea asp-for="Input.Description" rows="4"></textarea>
+        </label>
+    </div>
+
+    <div style="margin-top:18px">
+        <button class="button" type="submit">Сохранить</button>
+        <a class="button button--ghost" asp-page="./Index">Отмена</a>
+    </div>
+</form>

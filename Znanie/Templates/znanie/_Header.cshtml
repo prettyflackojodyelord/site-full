@@ -1,0 +1,69 @@
+@functions {
+    private string? CurrentPage(params string[] files)
+    {
+        var file = System.IO.Path.GetFileName(Context.Request.Path.Value ?? "");
+        return files.Any(candidate => string.Equals(candidate, file, StringComparison.OrdinalIgnoreCase))
+            ? "page"
+            : null;
+    }
+}
+<a class="skip-link" href="#main-content">К содержанию</a>
+<header class="site-header">
+    <div class="site-header__utility">
+        <div class="container site-header__utility-inner">
+            <span class="site-header__tagline">Книжный магазин «Знание»</span>
+            @* Аналог bitrix:news.list с шаблоном social в шапке шаблона. *@
+            @await Component.InvokeAsync("ContentList", new
+            {
+                type = "lab_content",
+                code = "social_links",
+                template = "social",
+                count = 10,
+                sortBy = "sort",
+                order = "asc"
+            })
+        </div>
+    </div>
+    <div class="container site-header__top">
+        <a class="brand brand--full" href="/" aria-label="Знание — на главную">
+            <img class="brand__mark" src="/site/assets/images/logo-light.png" alt="Знание — Читай. Учись. Расти." width="240" height="120">
+        </a>
+        @* Аналог bitrix:menu с ROOT_MENU_TYPE => header_nav. *@
+        @await Component.InvokeAsync("Menu", new
+        {
+            type = "header_nav",
+            maxLevel = 1,
+            cssClass = "site-nav",
+            ariaLabel = "Основная навигация",
+            id = "site-nav"
+        })
+        <form class="header-search" action="/site/search.html" role="search">
+            <label class="visually-hidden" for="header-query">Поиск по книгам</label>
+            <input id="header-query" name="q" type="search" autocomplete="off" placeholder="Книга или автор" required>
+            <button type="submit" aria-label="Найти">⌕</button>
+        </form>
+        <div class="header-actions">
+            <a class="header-action" href="/site/favorites.html" aria-label="Избранное">♡<span class="header-action__count" data-favorites-count>0</span></a>
+            <a class="header-action" href="/site/cart.html" aria-label="Корзина">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-1.5 9a2 2 0 0 1-2 1.7h-11a2 2 0 0 1-2-1.7L3 10z"/><path d="M8 10l4-7 4 7M9 14v3M15 14v3"/></svg>
+                <span class="header-action__count" data-cart-count>0</span>
+            </a>
+            <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню">☰</button>
+        </div>
+    </div>
+    @* Второй вызов того же компонента с другим типом меню — как отдельное меню в Битриксе. *@
+    @await Component.InvokeAsync("Menu", new
+    {
+        type = "mobile_pages",
+        maxLevel = 1,
+        cssClass = "mobile-pages",
+        ariaLabel = "Страницы сайта"
+    })
+</header>
+<nav class="mobile-nav" aria-label="Мобильная навигация">
+    <a class="mobile-nav__link" href="/site/index.html" aria-current="@CurrentPage("index.html", "category.html", "product.html", "search.html")"><span class="mobile-nav__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v17H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h14M8 7h8"/></svg></span><span>Каталог</span></a>
+    <a class="mobile-nav__link" href="/site/favorites.html" aria-current="@CurrentPage("favorites.html")"><span class="mobile-nav__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="mobile-nav__count" data-favorites-count aria-hidden="true">0</span></span><span>Избранное</span></a>
+    <a class="mobile-nav__link" href="/site/cart.html" aria-current="@CurrentPage("cart.html", "checkout.html")"><span class="mobile-nav__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-1.5 9a2 2 0 0 1-2 1.7h-11a2 2 0 0 1-2-1.7L3 10z"/><path d="M8 10l4-7 4 7M9 14v3M15 14v3"/></svg><span class="mobile-nav__count" data-cart-count aria-hidden="true">0</span></span><span>Корзина</span></a>
+    <a class="mobile-nav__link" href="/site/cards.html" aria-current="@CurrentPage("cards.html")"><span class="mobile-nav__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/></svg></span><span>Карты</span></a>
+</nav>
+<a class="back-to-top" href="#top" aria-label="Вернуться наверх" hidden>↑</a>

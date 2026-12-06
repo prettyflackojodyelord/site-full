@@ -1,0 +1,63 @@
+@page "/admin/content/{code}/edit/{id:int}"
+@model Znanie.Pages.Admin.Content.EditModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Элемент инфоблока";
+}
+<div class="admin-head">
+    <div>
+        <h1>Элемент инфоблока</h1>
+        <p>@Model.Block.Name · <code>@Model.Block.Code</code></p>
+    </div>
+    <a class="button button--ghost" asp-page="./Block" asp-route-code="@Model.Block.Code">← К списку</a>
+</div>
+
+<div class="admin-card">
+    <form method="post" class="form-row">
+        <label class="field" style="flex:2 1 240px">
+            <span>Название</span>
+            <input asp-for="Input.Title" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Title"></span>
+        </label>
+        <label class="field" style="flex:2 1 280px">
+            <span>Книга из каталога</span>
+            <select asp-for="Input.BookId">
+                <option value="">— не выбрана, ссылка вручную —</option>
+                @foreach (var book in Model.Books)
+                {
+                    <option value="@book.Id" data-title="@book.Title">@book.Title — @book.Author</option>
+                }
+            </select>
+            <span class="admin-note" style="margin:0">Если выбрана книга, ссылка и картинка берутся из каталога.</span>
+        </label>
+        <label class="field" style="flex:2 1 240px">
+            <span>Ссылка</span>
+            <input asp-for="Input.Link" autocomplete="off" placeholder="https://… или /site/…">
+        </label>
+        <label class="field" style="flex:1 1 180px">
+            <span>CSS-класс</span>
+            <input asp-for="Input.IconClass" autocomplete="off" placeholder="social-links__link--vk">
+        </label>
+        <label class="field" style="flex:2 1 240px">
+            <span>Картинка</span>
+            <input asp-for="Input.ImagePath" autocomplete="off" placeholder="assets/covers/1984.jpg">
+        </label>
+        <label class="field" style="flex:2 1 240px">
+            <span>Подпись</span>
+            <input asp-for="Input.PreviewText" autocomplete="off">
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Порядок</span>
+            <input asp-for="Input.SortOrder" type="number" min="0" step="10">
+        </label>
+        <label class="field" style="flex:0 1 auto; flex-direction:row; align-items:center; gap:8px; padding-bottom:10px">
+            <input asp-for="Input.IsActive" type="checkbox">
+            <span>Элемент активен</span>
+        </label>
+        <button class="button" type="submit">Сохранить</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-content.js" asp-append-version="true"></script>
+}

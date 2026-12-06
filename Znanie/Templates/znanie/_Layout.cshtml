@@ -1,0 +1,46 @@
+@using Znanie.Services
+@inject AssetManager Assets
+@{
+    // Аналог header.php + footer.php: один файл собирает документ из частей шаблона.
+    var template = ViewData["TemplateInfo"] as Znanie.Services.TemplateInfo;
+    var folder = template?.Folder ?? "Templates/znanie";
+    var assetsPath = template?.AssetsPath ?? "/templates/znanie";
+    var headerPartial = $"~/{folder}/_Header.cshtml";
+    var footerPartial = $"~/{folder}/_Footer.cshtml";
+
+    // Аналог автоматического подключения template_styles.css и scripts.js в Битриксе.
+    Assets.AddCss("/site/assets/css/styles.css", 10);
+    Assets.AddCss($"{assetsPath}/template_styles.css", 20);
+    Assets.AddJs($"{assetsPath}/scripts.js", 100);
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] ?? "Знание — книжный магазин")</title>
+    @if (ViewData["Description"] is string description)
+    {
+        <meta name="description" content="@description">
+    }
+    @* Аналог ShowHead(): выводит всё, что зарегистрировано через Asset.AddCss. *@
+    @foreach (var href in Assets.Css)
+    {
+        <link rel="stylesheet" href="@href" asp-append-version="true">
+    }
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body id="top" data-page="@(ViewData["Page"] ?? "")">
+    <partial name="@headerPartial" />
+    <main id="main-content">
+        @RenderBody()
+    </main>
+    <partial name="@footerPartial" />
+    @* Аналог ShowHead() для скриптов: очередь Asset.AddJs перед закрывающим </body>. *@
+    @foreach (var src in Assets.Js)
+    {
+        <script src="@src" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

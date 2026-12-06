@@ -1,0 +1,19 @@
+@model Znanie.ViewComponents.ContentListViewModel
+@if (Model.Items.Count > 0)
+{
+    <ul class="content-list">
+        @foreach (var item in Model.Items)
+        {
+            <li class="content-list__item">
+                @if (!string.IsNullOrWhiteSpace(item.Link))
+                {
+                    <a class="content-list__link" href="@item.Link">@item.Title</a>
+                }
+                else
+                {
+                    <span>@item.Title</span>
+                }
+            </li>
+        }
+    </ul>
+}

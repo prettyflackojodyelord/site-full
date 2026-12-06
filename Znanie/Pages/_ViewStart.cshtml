@@ -1,3 +1,8 @@
-﻿@{
-    Layout = "_Layout";
+﻿@inject Znanie.Services.TemplateService Templates
+@{
+    // Аналог назначения шаблона сайту: активный шаблон хранится в базе,
+    // поэтому его можно сменить из админки без правки кода.
+    var activeTemplate = await Templates.GetActiveAsync();
+    ViewData["TemplateInfo"] = activeTemplate;
+    Layout = activeTemplate.LayoutPath;
 }

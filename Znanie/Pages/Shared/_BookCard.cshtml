@@ -1,0 +1,45 @@
+@model Znanie.Data.Book
+@using System.Globalization
+@functions {
+    private static string CoverUrl(string? cover)
+    {
+        if (string.IsNullOrWhiteSpace(cover))
+        {
+            return "/site/assets/images/logo-embedded.png";
+        }
+
+        return cover.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? cover
+            : "/site/" + cover.TrimStart('/');
+    }
+
+    private static string FormatPrice(decimal value) =>
+        value.ToString("N0", CultureInfo.GetCultureInfo("ru-RU")) + " ₽";
+}
+<article class="book-card reveal" data-book-id="@Model.Id">
+    <button class="book-card__favorite" type="button" data-favorite="@Model.Id" aria-label="Добавить в избранное" aria-pressed="false">♡</button>
+    <a class="book-card__media" href="/site/product.html?id=@Uri.EscapeDataString(Model.Id)">
+        <img src="@CoverUrl(Model.Cover)" alt="Обложка книги «@Model.Title»" loading="lazy" width="600" height="840">
+        @if (!string.IsNullOrWhiteSpace(Model.Badge))
+        {
+            <span class="badge book-card__badge">@Model.Badge</span>
+        }
+    </a>
+    <div class="book-card__meta">
+        <span>@Model.GenreLabel</span>
+        <span class="rating" aria-label="Рейтинг @Model.Rating.ToString("0.0", CultureInfo.InvariantCulture) из 5">★ @Model.Rating.ToString("0.0", CultureInfo.InvariantCulture)</span>
+    </div>
+    <h3 class="book-card__title"><a href="/site/product.html?id=@Uri.EscapeDataString(Model.Id)">@Model.Title</a></h3>
+    <p class="book-card__author">@Model.Author</p>
+    <ul class="book-card__features" aria-label="Характеристики"><li>@Model.Year</li><li>@Model.CoverType</li></ul>
+    <div class="book-card__footer">
+        <div class="book-price">
+            @if (Model.OldPrice is decimal oldPrice)
+            {
+                <s>@FormatPrice(oldPrice)</s>
+            }
+            @FormatPrice(Model.Price)
+        </div>
+        <button class="button button--small" type="button" data-add-cart="@Model.Id">В корзину</button>
+    </div>
+</article>

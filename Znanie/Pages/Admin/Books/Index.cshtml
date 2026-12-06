@@ -1,0 +1,71 @@
+@page
+@model Znanie.Pages.Admin.Books.IndexModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Книги";
+}
+<div class="admin-head">
+    <div>
+        <h1>Книги</h1>
+        <p>Каталог магазина. Изменения сразу видны на витрине.</p>
+    </div>
+    <a class="button" asp-page="./Edit">Добавить книгу</a>
+</div>
+
+<div class="admin-card">
+    <form method="get" class="form-row">
+        <label class="field" style="flex:1 1 320px">
+            <span>Поиск по названию или автору</span>
+            <input name="q" value="@Model.Q" autocomplete="off" placeholder="например, Оруэлл">
+        </label>
+        <button class="button" type="submit">Найти</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Q))
+        {
+            <a class="button button--ghost" asp-page="./Index">Сбросить</a>
+        }
+    </form>
+</div>
+
+<div class="admin-card">
+    <p class="admin-note" style="margin:0 0 12px">Найдено: @Model.Books.Count</p>
+    @if (Model.Books.Count == 0)
+    {
+        <div class="admin-empty">Ничего не найдено.</div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Автор</th>
+                        <th>Жанр</th>
+                        <th>Цена</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model.Books)
+                    {
+                        <tr>
+                            <td>@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@book.GenreLabel</td>
+                            <td class="nowrap">@book.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("ru-RU")) ₽</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="button button--ghost button--small" asp-page="./Edit" asp-route-id="@book.Id">Изменить</a>
+                                    <a class="button button--ghost button--small" href="/site/product.html?id=@Uri.EscapeDataString(book.Id)" target="_blank" rel="noopener">На сайте</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@book.Id" onsubmit="return confirm('Удалить книгу?');">
+                                        <button class="button button--danger" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,18 @@
+@model Znanie.ViewComponents.ContentListViewModel
+@if (Model.Items.Count > 0)
+{
+    <nav class="social-links" aria-label="@Model.Block.Name">
+        <ul class="social-links__list">
+            @foreach (var item in Model.Items)
+            {
+                if (string.IsNullOrWhiteSpace(item.Link))
+                {
+                    continue;
+                }
+                <li class="social-links__item">
+                    <a class="social-links__link @item.IconClass" href="@item.Link" target="_blank" rel="noopener noreferrer">@item.Title</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

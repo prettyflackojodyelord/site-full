@@ -1,0 +1,80 @@
+@page
+@model Znanie.Pages.Admin.Content.IndexModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Контент";
+}
+<div class="admin-head">
+    <div>
+        <h1>Контент</h1>
+        <p>Инфоблоки: соцсети, баннеры и другие наборы однотипных записей.</p>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h2>Добавить инфоблок</h2>
+    <form method="post" asp-page-handler="Add" class="form-row" style="margin-top:14px">
+        <label class="field" style="flex:1 1 150px">
+            <span>Тип</span>
+            <input asp-for="Input.Type" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Type"></span>
+        </label>
+        <label class="field" style="flex:1 1 170px">
+            <span>Код</span>
+            <input asp-for="Input.Code" autocomplete="off" placeholder="news">
+            <span class="field__error" asp-validation-for="Input.Code"></span>
+        </label>
+        <label class="field" style="flex:2 1 220px">
+            <span>Название</span>
+            <input asp-for="Input.Name" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Name"></span>
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Порядок</span>
+            <input asp-for="Input.SortOrder" type="number" min="0" step="10">
+        </label>
+        <button class="button" type="submit">Добавить</button>
+    </form>
+</div>
+
+@if (Model.Blocks.Count == 0)
+{
+    <div class="admin-empty">Инфоблоков пока нет.</div>
+}
+else
+{
+    <div class="admin-card">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Тип</th>
+                        <th>Код</th>
+                        <th>Элементов</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Blocks)
+                    {
+                        <tr>
+                            <td>@row.Block.Name</td>
+                            <td><code>@row.Block.Type</code></td>
+                            <td><code>@row.Block.Code</code></td>
+                            <td>@row.ItemCount</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="button button--ghost button--small" asp-page="./Block" asp-route-code="@row.Block.Code">Открыть</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@row.Block.Id" onsubmit="return confirm('Удалить инфоблок вместе с элементами?');">
+                                        <button class="button button--danger" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,26 @@
+@model Znanie.ViewComponents.ContentListViewModel
+@if (Model.Items.Count > 0)
+{
+    <section class="home-banners" aria-label="@Model.Block.Name">
+        <div class="container">
+            <div class="home-banners__grid">
+                @foreach (var item in Model.Items)
+                {
+                    <article class="home-banners__item">
+                        <a class="home-banners__link" href="@(string.IsNullOrWhiteSpace(item.Link) ? "#" : item.Link)">
+                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                            {
+                                <img class="home-banners__image" src="@item.ImageUrl" alt="@item.Title" loading="lazy">
+                            }
+                            else
+                            {
+                                <div class="home-banners__placeholder">@item.Title</div>
+                            }
+                            <span class="home-banners__caption">@item.Title</span>
+                        </a>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}

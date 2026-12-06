@@ -1,0 +1,37 @@
+@page
+@model Znanie.Pages.Admin.IndexModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+}
+<div class="admin-head">
+    <div>
+        <h1>Админка «Знания»</h1>
+        <p>Закрытый раздел для сотрудников магазина.</p>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <a class="admin-tile" href="/admin/menu">
+        <h2>Меню сайта</h2>
+        <p>Пункты меню в шапке: название, ссылка и порядок.</p>
+    </a>
+    <a class="admin-tile" href="/admin/content">
+        <h2>Контент</h2>
+        <p>Инфоблоки: соцсети, баннеры и другие наборы записей.</p>
+    </a>
+    <a class="admin-tile" href="/admin/templates">
+        <h2>Шаблоны</h2>
+        <p>Оформление витрины. Активный шаблон применяется ко всем страницам.</p>
+    </a>
+    <a class="admin-tile" href="/admin/books">
+        <h2>Книги</h2>
+        <p>Каталог, цены и обложки.</p>
+    </a>
+    <a class="admin-tile" href="/admin/collections">
+        <h2>Подборки</h2>
+        <p>Тематические наборы книг.</p>
+    </a>
+    <div class="admin-tile admin-tile--soon">
+        <h2>Заказы</h2>
+        <p>Номера, состав, суммы и статусы. Скоро.</p>
+    </div></div>

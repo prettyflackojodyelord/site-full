@@ -1,0 +1,54 @@
+@page
+@model Znanie.Pages.Admin.Templates.IndexModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Шаблоны";
+}
+<div class="admin-head">
+    <div>
+        <h1>Шаблоны сайта</h1>
+        <p>Активный шаблон применяется ко всем страницам витрины.</p>
+    </div>
+</div>
+
+@if (Model.Templates.Count == 0)
+{
+    <div class="admin-empty">Шаблоны не найдены.</div>
+}
+else
+{
+    <div class="admin-grid">
+        @foreach (var template in Model.Templates)
+        {
+            var isActive = string.Equals(template.Id, Model.ActiveId, StringComparison.OrdinalIgnoreCase);
+            <div class="admin-card" style="margin-bottom:0">
+                <h2>@template.Name</h2>
+                <p>@template.Description</p>
+                <p class="admin-note">
+                    <code>@template.Id</code>
+                    @if (!string.IsNullOrEmpty(template.Version))
+                    {
+                        <span>· версия @template.Version</span>
+                    }
+                    @if (!string.IsNullOrEmpty(template.Author))
+                    {
+                        <span>· @template.Author</span>
+                    }
+                </p>
+                <div style="margin-top:16px">
+                    @if (isActive)
+                    {
+                        <span class="badge-soft">Активен</span>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Activate">
+                            <input type="hidden" name="id" value="@template.Id">
+                            <button class="button" type="submit">Сделать активным</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

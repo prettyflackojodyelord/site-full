@@ -1,0 +1,78 @@
+@page
+@model Znanie.Pages.Admin.Collections.IndexModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Подборки";
+}
+<div class="admin-head">
+    <div>
+        <h1>Тематические подборки</h1>
+        <p>Наборы книг: название, описание и состав.</p>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h2>Новая подборка</h2>
+    <form method="post" asp-page-handler="Add" class="form-row" style="margin-top:14px">
+        <label class="field" style="flex:1 1 170px">
+            <span>Адрес</span>
+            <input asp-for="Input.Slug" autocomplete="off" placeholder="new-collection">
+            <span class="field__error" asp-validation-for="Input.Slug"></span>
+        </label>
+        <label class="field" style="flex:2 1 240px">
+            <span>Название</span>
+            <input asp-for="Input.Title" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Title"></span>
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Порядок</span>
+            <input asp-for="Input.SortOrder" type="number" min="0" step="10">
+        </label>
+        <button class="button" type="submit">Создать</button>
+    </form>
+</div>
+
+@if (Model.Collections.Count == 0)
+{
+    <div class="admin-empty">Подборок пока нет.</div>
+}
+else
+{
+    <div class="admin-card">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Адрес</th>
+                        <th>Книг</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Collections)
+                    {
+                        <tr>
+                            <td>@row.Collection.Title</td>
+                            <td><code>/collections/@row.Collection.Slug</code></td>
+                            <td>@row.BookCount</td>
+                            <td>
+                                <span class="badge-soft @(row.Collection.IsActive ? "" : "badge-soft--off")">@(row.Collection.IsActive ? "Активна" : "Скрыта")</span>
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="button button--ghost button--small" asp-page="./Edit" asp-route-id="@row.Collection.Id">Изменить</a>
+                                    <a class="button button--ghost button--small" href="/collections/@row.Collection.Slug" target="_blank" rel="noopener">На сайте</a>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@row.Collection.Id" onsubmit="return confirm('Удалить подборку?');">
+                                        <button class="button button--danger" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

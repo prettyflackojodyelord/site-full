@@ -18,4 +18,7 @@ public class Book
     public string? Badge { get; set; }
     public string Description { get; set; } = "";
     public string[]? Palette { get; set; }
+
+    /// <summary>Когда книгу последний раз меняли через админку (для защиты от перезаписи).</summary>
+    public DateTime? UpdatedAt { get; set; }
 }

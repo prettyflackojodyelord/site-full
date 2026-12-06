@@ -1,0 +1,63 @@
+@page
+@model Znanie.Pages.Admin.Collections.EditModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Подборка";
+    var selected = Model.Input.SelectedBookIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+}
+<div class="admin-head">
+    <div>
+        <h1>Подборка</h1>
+        <p>Название, описание и книги в составе.</p>
+    </div>
+    <a class="button button--ghost" asp-page="./Index">← К списку</a>
+</div>
+
+<form method="post" class="admin-card">
+    <div asp-validation-summary="ModelOnly" class="form-error"></div>
+    <input type="hidden" asp-for="Id">
+
+    <div class="form-row">
+        <label class="field" style="flex:2 1 240px">
+            <span>Название</span>
+            <input asp-for="Input.Title" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Title"></span>
+        </label>
+        <label class="field" style="flex:1 1 200px">
+            <span>Адрес</span>
+            <input asp-for="Input.Slug" autocomplete="off">
+            <span class="field__error" asp-validation-for="Input.Slug"></span>
+        </label>
+        <label class="field" style="flex:0 1 110px">
+            <span>Порядок</span>
+            <input asp-for="Input.SortOrder" type="number" min="0" step="10">
+        </label>
+        <label class="field" style="flex:0 1 auto; flex-direction:row; align-items:center; gap:8px; padding-bottom:10px">
+            <input asp-for="Input.IsActive" type="checkbox">
+            <span>Подборка активна</span>
+        </label>
+    </div>
+
+    <div class="form-row" style="margin-top:14px">
+        <label class="field" style="flex:1 1 100%">
+            <span>Описание</span>
+            <textarea asp-for="Input.Description" rows="3"></textarea>
+        </label>
+    </div>
+
+    <h2 style="margin:22px 0 10px; font-size:1.05rem">Книги в подборке</h2>
+    <div class="admin-check-list">
+        @foreach (var book in Model.AllBooks)
+        {
+            <label>
+                <input type="checkbox" name="Input.SelectedBookIds" value="@book.Id" checked="@selected.Contains(book.Id)">
+                <span>@book.Title <span class="muted">· @book.Author</span></span>
+            </label>
+        }
+    </div>
+
+    <div style="margin-top:18px">
+        <button class="button" type="submit">Сохранить</button>
+        <a class="button button--ghost" asp-page="./Index">Отмена</a>
+    </div>
+</form>
