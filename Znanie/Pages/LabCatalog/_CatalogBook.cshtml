@@ -1,0 +1,17 @@
+@model Znanie.Data.Book
+<section class="section">
+    <div class="container content-layout">
+        <article class="content-card">
+            <p class="eyebrow">@Model.GenreLabel</p>
+            <h1>@Model.Title</h1>
+            <p class="muted">@Model.Author · @Model.Year</p>
+            <p>@Model.Description</p>
+            <p class="book-price">@Model.Price.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("ru-RU")) ₽</p>
+        </article>
+        <div class="content-card">
+            <div class="book-card__media" style="max-width:320px;margin-inline:auto">
+                <partial name="_CatalogCover" model="Model" />
+            </div>
+        </div>
+    </div>
+</section>

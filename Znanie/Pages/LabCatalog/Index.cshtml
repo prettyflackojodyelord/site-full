@@ -1,0 +1,43 @@
+@page "/lab-catalog/{sectionCode?}/{bookId?}"
+@model Znanie.Pages.LabCatalog.IndexModel
+@{
+    ViewData["Title"] = (Model.Book?.Title ?? Model.Section?.Title ?? "Учебный каталог") + " — Знание";
+    ViewData["Page"] = "catalog";
+}
+<div class="container" style="padding-top:24px">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a>
+        <span aria-hidden="true">›</span>
+        @if (Model.Section is null)
+        {
+            <span aria-current="page">Учебный каталог</span>
+        }
+        else
+        {
+            <a href="/lab-catalog/">Учебный каталог</a>
+            <span aria-hidden="true">›</span>
+            @if (Model.Book is null)
+            {
+                <span aria-current="page">@Model.Section.Title</span>
+            }
+            else
+            {
+                <a asp-page="./Index" asp-route-sectionCode="@Model.Section.Code" asp-route-bookId="">@Model.Section.Title</a>
+                <span aria-hidden="true">›</span>
+                <span aria-current="page">@Model.Book.Title</span>
+            }
+        }
+    </nav>
+</div>
+@if (Model.Book is { } book)
+{
+    <partial name="_CatalogBook" model="book" />
+}
+else if (Model.Section is { } section)
+{
+    <partial name="_CatalogSection" model="Model" />
+}
+else
+{
+    <partial name="_CatalogSections" model="Model.Sections" />
+}

@@ -1,0 +1,23 @@
+@model Znanie.Pages.LabCatalog.IndexModel
+<section class="section">
+    <div class="container">
+        <div class="section-heading"><h1>@(Model.Section!.Title)</h1></div>
+        @if (Model.Books.Count == 0)
+        {
+            <div class="empty-state"><p>В этом разделе пока нет книг.</p></div>
+        }
+        <div class="book-grid">
+            @foreach (var book in Model.Books)
+            {
+                <article class="book-card" data-book-id="@book.Id">
+                    <a class="book-card__media" asp-page="./Index" asp-route-sectionCode="@Model.Section.Code" asp-route-bookId="@book.Id">
+                        <partial name="_CatalogCover" model="book" />
+                    </a>
+                    <h2 class="book-card__title"><a asp-page="./Index" asp-route-sectionCode="@Model.Section.Code" asp-route-bookId="@book.Id">@book.Title</a></h2>
+                    <p class="book-card__author">@book.Author</p>
+                    <div class="book-price">@book.Price.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("ru-RU")) ₽</div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
