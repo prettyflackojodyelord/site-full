@@ -13,7 +13,10 @@
     <p role="status">Изменения сохранены.</p>
 }
 <form method="post" class="admin-card">
-    <div asp-validation-summary="All" class="form-error"></div>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="form-error" role="alert"></div>
+    }
     <input type="hidden" asp-for="PreviousIntro">
     <label class="field"><span>Вступление</span><textarea asp-for="Intro" rows="5" maxlength="1000" required></textarea></label>
     <button class="button" type="submit">Сохранить</button>
