@@ -89,21 +89,26 @@ public static class DatabaseSeeder
 
     private static async Task SeedStaffAsync(StoreDbContext db, IConfiguration configuration)
     {
-        if (await db.StaffUsers.AnyAsync())
+        var password = configuration["Staff:SeedAdminPassword"];
+        var userName = configuration["Staff:SeedAdminUserName"]?.Trim() ?? "admin";
+        if (string.IsNullOrWhiteSpace(password) || userName.Length is 0 or > 100)
+        {
+            return;
+        }
+        if (await db.StaffUsers.AnyAsync(user => user.UserName == userName))
         {
             return;
         }
 
-        var password = configuration["Staff:SeedAdminPassword"];
-        if (string.IsNullOrWhiteSpace(password))
+        if (password.Length < 12)
         {
-            password = "znanie-admin-2026";
+            throw new InvalidOperationException("Staff:SeedAdminPassword must contain at least 12 characters.");
         }
 
         db.StaffUsers.Add(new StaffUser
         {
-            UserName = "admin",
-            DisplayName = "Администратор",
+            UserName = userName,
+            DisplayName = userName,
             PasswordHash = StaffPasswordHasher.Hash(password),
             IsActive = true,
         });

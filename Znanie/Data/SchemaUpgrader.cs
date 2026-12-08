@@ -11,6 +11,30 @@ public static class SchemaUpgrader
     public static async Task EnsureSchemaAsync(StoreDbContext db)
     {
         const string sql = """
+            CREATE TABLE IF NOT EXISTS "FeedbackEntries" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_FeedbackEntries" PRIMARY KEY AUTOINCREMENT,
+                "Name" TEXT NOT NULL, "Email" TEXT NOT NULL, "Phone" TEXT NULL,
+                "Message" TEXT NOT NULL, "SubmittedAt" TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS "StaffUsers" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_StaffUsers" PRIMARY KEY AUTOINCREMENT,
+                "UserName" TEXT NOT NULL, "DisplayName" TEXT NOT NULL, "PasswordHash" TEXT NOT NULL,
+                "IsActive" INTEGER NOT NULL, "CreatedAt" TEXT NOT NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_StaffUsers_UserName" ON "StaffUsers" ("UserName");
+
+            CREATE TABLE IF NOT EXISTS "SiteSettings" (
+                "Key" TEXT NOT NULL CONSTRAINT "PK_SiteSettings" PRIMARY KEY, "Value" TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS "MenuItems" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_MenuItems" PRIMARY KEY AUTOINCREMENT,
+                "MenuType" TEXT NOT NULL, "Title" TEXT NOT NULL, "Url" TEXT NOT NULL,
+                "SortOrder" INTEGER NOT NULL, "IsActive" INTEGER NOT NULL, "CssClass" TEXT NULL
+            );
+            CREATE INDEX IF NOT EXISTS "IX_MenuItems_MenuType_SortOrder" ON "MenuItems" ("MenuType", "SortOrder");
+
             CREATE TABLE IF NOT EXISTS "ContentBlocks" (
                 "Id" INTEGER NOT NULL CONSTRAINT "PK_ContentBlocks" PRIMARY KEY AUTOINCREMENT,
                 "Type" TEXT NOT NULL,

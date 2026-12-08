@@ -84,6 +84,16 @@ if (useHttpsRedirection)
 {
     app.UseHttpsRedirection();
 }
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method) &&
+        context.Request.Path.Equals("/site/contacts.html", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Redirect("/about/contacts" + context.Request.QueryString);
+        return;
+    }
+    await next(context);
+});
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();

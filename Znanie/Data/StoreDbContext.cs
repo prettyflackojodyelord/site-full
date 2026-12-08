@@ -4,6 +4,7 @@ namespace Znanie.Data;
 
 public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContext(options)
 {
+    public DbSet<FeedbackEntry> FeedbackEntries => Set<FeedbackEntry>();
     public DbSet<Book> Books => Set<Book>();
 
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
