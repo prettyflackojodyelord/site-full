@@ -1,0 +1,20 @@
+@page "/admin/site-text"
+@model Znanie.Pages.Admin.SiteTextModel
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Тексты сайта";
+}
+<div class="admin-head">
+    <div><h1>Тексты сайта</h1><p>Вступительный текст страницы «О нас».</p></div>
+    <a class="button button--ghost" href="/about">Посмотреть на сайте</a>
+</div>
+@if (Model.Saved)
+{
+    <p role="status">Изменения сохранены.</p>
+}
+<form method="post" class="admin-card">
+    <div asp-validation-summary="All" class="form-error"></div>
+    <input type="hidden" asp-for="PreviousIntro">
+    <label class="field"><span>Вступление</span><textarea asp-for="Intro" rows="5" maxlength="1000" required></textarea></label>
+    <button class="button" type="submit">Сохранить</button>
+</form>

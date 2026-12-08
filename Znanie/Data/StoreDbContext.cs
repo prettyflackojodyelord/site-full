@@ -5,6 +5,7 @@ namespace Znanie.Data;
 public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContext(options)
 {
     public DbSet<FeedbackEntry> FeedbackEntries => Set<FeedbackEntry>();
+    public DbSet<BookCoverFile> BookCoverFiles => Set<BookCoverFile>();
     public DbSet<Book> Books => Set<Book>();
 
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
@@ -25,6 +26,10 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Book>().Property(book => book.UpdatedAt).IsConcurrencyToken();
+        modelBuilder.Entity<BookCoverFile>().HasKey(cover => cover.BookId);
+        modelBuilder.Entity<BookCoverFile>().HasOne<Book>().WithOne()
+            .HasForeignKey<BookCoverFile>(cover => cover.BookId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<SiteSetting>().HasKey(setting => setting.Key);
 
         modelBuilder.Entity<StaffUser>()

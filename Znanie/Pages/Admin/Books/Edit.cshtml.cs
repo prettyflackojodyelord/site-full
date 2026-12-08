@@ -7,6 +7,8 @@ using Znanie.Data;
 
 namespace Znanie.Pages.Admin.Books;
 
+[RequestFormLimits(MultipartBodyLengthLimit = 3 * 1024 * 1024)]
+[RequestSizeLimit(3 * 1024 * 1024)]
 public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : PageModel
 {
     [BindProperty(SupportsGet = true)]
@@ -14,6 +16,11 @@ public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : Pag
 
     [BindProperty]
     public BookInput Input { get; set; } = new();
+
+    [BindProperty]
+    public IFormFile? CoverUpload { get; set; }
+
+    private const int MaxCoverSize = 2 * 1024 * 1024;
 
     public IReadOnlyList<GenreOption> Genres { get; private set; } = [];
 
@@ -57,6 +64,24 @@ public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : Pag
             return Page();
         }
 
+        var genre = Genres.FirstOrDefault(option => option.Id == Input.Genre);
+        if (genre is null)
+        {
+            ModelState.AddModelError("Input.Genre", "Выберите жанр из списка.");
+            return Page();
+        }
+
+        BookCoverFile? uploadedCover = null;
+        if (CoverUpload is not null)
+        {
+            uploadedCover = await ReadCoverAsync(CoverUpload, HttpContext.RequestAborted);
+            if (uploadedCover is null)
+            {
+                ModelState.AddModelError(nameof(CoverUpload), "Выберите изображение PNG или JPEG размером до 2 МБ.");
+                return Page();
+            }
+        }
+
         Book book;
 
         if (IsNew)
@@ -87,11 +112,7 @@ public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : Pag
 
             if ((existing.UpdatedAt?.Ticks ?? 0) != Input.Version)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Эту книгу уже изменил другой сотрудник. Ниже — свежие данные: проверьте их и сохраните снова.");
-                Input = BookInput.FromBook(existing);
-                return Page();
+                return EditConflict(existing);
             }
 
             book = existing;
@@ -100,7 +121,7 @@ public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : Pag
         book.Title = Input.Title.Trim();
         book.Author = Input.Author.Trim();
         book.Genre = Input.Genre;
-        book.GenreLabel = Genres.FirstOrDefault(genre => genre.Id == Input.Genre)?.Label ?? book.GenreLabel;
+        book.GenreLabel = genre.Label;
         book.Year = Input.Year;
         book.Price = Input.Price;
         book.OldPrice = Input.OldPrice;
@@ -111,8 +132,67 @@ public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : Pag
         book.CoverType = string.IsNullOrWhiteSpace(Input.CoverType) ? book.CoverType : Input.CoverType.Trim();
         book.UpdatedAt = DateTime.UtcNow;
 
-        await db.SaveChangesAsync();
+        if (uploadedCover is not null)
+        {
+            var storedCover = IsNew ? null : await db.BookCoverFiles.FindAsync(book.Id);
+            if (storedCover is null)
+            {
+                uploadedCover.BookId = book.Id;
+                db.BookCoverFiles.Add(uploadedCover);
+            }
+            else
+            {
+                storedCover.MediaType = uploadedCover.MediaType;
+                storedCover.Data = uploadedCover.Data;
+            }
+            book.Cover = $"uploads/books/{Uri.EscapeDataString(book.Id)}?v={book.UpdatedAt.Value.Ticks}";
+        }
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            var current = await db.Books.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == book.Id);
+            return current is null ? NotFound() : EditConflict(current);
+        }
         return RedirectToPage("./Index");
+    }
+
+    private IActionResult EditConflict(Book book)
+    {
+        ModelState.Clear();
+        ModelState.AddModelError(string.Empty,
+            "Книгу уже изменил другой сотрудник. Проверьте свежие данные и внесите изменения повторно.");
+        Input = BookInput.FromBook(book);
+        Response.StatusCode = StatusCodes.Status409Conflict;
+        return Page();
+    }
+
+    private static async Task<BookCoverFile?> ReadCoverAsync(IFormFile upload, CancellationToken cancellationToken)
+    {
+        if (upload.Length is < 16 or > MaxCoverSize)
+        {
+            return null;
+        }
+
+        using var buffer = new MemoryStream((int)upload.Length);
+        await upload.CopyToAsync(buffer, cancellationToken);
+        var data = buffer.ToArray();
+        byte[] pngSignature = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13];
+        string? mediaType = null;
+        if (data.Length >= 45 && data.AsSpan().StartsWith(pngSignature) && data.AsSpan(12).StartsWith("IHDR"u8))
+        {
+            mediaType = "image/png";
+        }
+        else if (data.Length >= 16 && data[0] == 255 && data[1] == 216 && data[2] == 255 &&
+                 data[^2] == 255 && data[^1] == 217)
+        {
+            mediaType = "image/jpeg";
+        }
+
+        return mediaType is null ? null : new BookCoverFile { Data = data, MediaType = mediaType };
     }
 
     private async Task<IReadOnlyList<GenreOption>> LoadGenresAsync()

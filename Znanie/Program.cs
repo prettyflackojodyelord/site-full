@@ -46,7 +46,7 @@ builder.Services.AddAuthorization();
 var databasePath = Path.GetFullPath(
     builder.Configuration["Store:DatabasePath"] ?? "znanie.db",
     builder.Environment.ContentRootPath);
-var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
+var connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath, ForeignKeys = true }.ToString();
 builder.Services.AddDbContext<StoreDbContext>(options =>
     options.UseSqlite(connectionString));
 
@@ -92,6 +92,12 @@ app.Use(async (context, next) =>
         context.Response.Redirect("/about/contacts" + context.Request.QueryString);
         return;
     }
+    if (HttpMethods.IsGet(context.Request.Method) &&
+        context.Request.Path.Equals("/site/about.html", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Redirect("/about" + context.Request.QueryString);
+        return;
+    }
     await next(context);
 });
 app.UseStaticFiles();
@@ -113,6 +119,15 @@ app.MapGet("/api/catalog.js", async (StoreDbContext db, HttpContext context) =>
     var json = System.Text.Json.JsonSerializer.Serialize(books, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
     context.Response.Headers.CacheControl = "no-store";
     return Results.Content($"window.BOOKS = {json};\nwindow.GENRES = {genres};", "application/javascript; charset=utf-8");
+});
+
+app.MapGet("/site/uploads/books/{id}", async (string id, StoreDbContext db, HttpContext context) =>
+{
+    var cover = await db.BookCoverFiles.AsNoTracking().SingleOrDefaultAsync(item => item.BookId == id);
+    if (cover is null) return Results.NotFound();
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers.CacheControl = "no-cache";
+    return Results.File(cover.Data, cover.MediaType);
 });
 
 app.MapRazorPages();

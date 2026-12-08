@@ -79,6 +79,12 @@ public static class DatabaseSeeder
 
     private static async Task SeedSettingsAsync(StoreDbContext db)
     {
+        if (!await db.SiteSettings.AnyAsync(setting => setting.Key == SiteText.AboutIntroKey))
+        {
+            db.SiteSettings.Add(new SiteSetting { Key = SiteText.AboutIntroKey, Value = SiteText.DefaultAboutIntro });
+            await db.SaveChangesAsync();
+        }
+
         var hasTemplate = await db.SiteSettings.AnyAsync(setting => setting.Key == TemplateService.ActiveTemplateKey);
         if (!hasTemplate)
         {

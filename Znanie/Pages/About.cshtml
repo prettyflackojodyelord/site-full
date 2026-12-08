@@ -1,0 +1,10 @@
+@page "/about"
+@model Znanie.Pages.AboutModel
+@{
+    ViewData["Title"] = "О нас — Знание";
+    ViewData["Page"] = "about";
+}
+
+  <header class="page-hero"><div class="container"><div class="breadcrumbs"><a href="/">Главная</a><span>·</span><span aria-current="page">О нас</span></div><p class="eyebrow">Книжный магазин с 2016 года</p><h1>История «Знания» началась с маленького магазина.</h1><p>@Model.Intro</p></div></header>
+  <section class="section"><div class="container about-grid"><article class="content-card"><p class="eyebrow">Наш подход</p><h2>Книги для каждого читателя</h2><p class="muted">«Знание» начиналось как небольшой книжный магазин в жилом районе. Сегодня мы помогаем читателям находить книги независимо от города.</p><p>Мы верим, что хорошая книга должна быть доступна каждому — от любимой классики до современных историй.</p></article><article class="content-card"><p class="eyebrow">Для наших читателей</p><h2>Выбирайте с удовольствием</h2><ul class="timeline"><li><h3>Удобный поиск</h3><p class="muted">Находите книги по жанру, цене и году издания.</p></li><li><h3>Личная книжная полка</h3><p class="muted">Сохраняйте понравившиеся книги в избранном и возвращайтесь к ним позже.</p></li><li><h3>Разнообразие изданий</h3><p class="muted">Выбирайте любимые произведения в разных форматах и переплётах.</p></li></ul></article></div></section>
+  <section class="section section--surface" id="feedback"><div class="container content-layout"><div><p class="eyebrow">Обратная связь</p><h2>Расскажите, что улучшить</h2><p class="muted">Будем рады узнать ваше мнение о книгах и магазине.</p></div><div><a class="button" href="/about/contacts#feedback">Открыть форму</a></div></div></section>

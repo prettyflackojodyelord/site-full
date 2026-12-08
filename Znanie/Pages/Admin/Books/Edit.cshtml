@@ -12,7 +12,7 @@
     <a class="button button--ghost" asp-page="./Index">← К списку</a>
 </div>
 
-<form method="post" class="admin-card">
+<form method="post" enctype="multipart/form-data" class="admin-card">
     <div asp-validation-summary="All" class="form-error"></div>
     <input type="hidden" asp-for="Id">
     <input type="hidden" asp-for="Input.Version">
@@ -92,6 +92,14 @@
         <label class="field" style="flex:1 1 100%">
             <span>Описание</span>
             <textarea asp-for="Input.Description" rows="4"></textarea>
+        </label>
+    </div>
+
+    <div class="form-row" style="margin-top:14px">
+        <label class="field">
+            <span>Загрузить или заменить обложку (PNG или JPEG, до 2 МБ)</span>
+            <input asp-for="CoverUpload" type="file" accept="image/png,image/jpeg">
+            <span class="field__error" asp-validation-for="CoverUpload"></span>
         </label>
     </div>
 

@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Znanie.Data;
 
 namespace Znanie.Pages.Admin.Feedback;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class IndexModel(StoreDbContext db) : PageModel
 {
     private const int PageSize = 25;

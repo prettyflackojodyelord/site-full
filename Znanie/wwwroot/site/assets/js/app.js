@@ -96,7 +96,7 @@
     return `<article class="book-card reveal" data-book-id="${escapeHTML(book.id)}">
       <button class="book-card__favorite" type="button" data-favorite="${escapeHTML(book.id)}" aria-label="${isFavorite ? "Удалить из избранного" : "Добавить в избранное"}" aria-pressed="${isFavorite}">♡</button>
       <a class="book-card__media" href="product.html?id=${encodeURIComponent(book.id)}">
-        <img src="${coverSource(book)}" alt="${escapeHTML(coverAlt(book))}" loading="lazy" width="600" height="840">
+        <img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" loading="lazy" width="600" height="840">
         ${book.badge ? `<span class="badge book-card__badge">${escapeHTML(book.badge)}</span>` : ""}
       </a>
       <div class="book-card__meta"><span>${escapeHTML(book.genreLabel)}</span><span class="rating" aria-label="Демонстрационный рейтинг ${book.rating} из 5">★ ${book.rating.toFixed(1)}</span></div>
@@ -383,7 +383,7 @@
     const favorite = getFavorites().includes(book.id);
     root.innerHTML = `<div class="breadcrumbs"><a href="main.html">Главная</a><span>·</span><a href="index.html">Каталог</a><span>·</span><span aria-current="page">${escapeHTML(book.title)}</span></div>
       <div class="product-layout">
-        <div class="product-gallery"><div class="product-gallery__main"><img src="${coverSource(book)}" alt="${escapeHTML(coverAlt(book))}" width="600" height="840"></div></div>
+        <div class="product-gallery"><div class="product-gallery__main"><img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" width="600" height="840"></div></div>
         <div class="product-info">
           <p class="product-info__author">${escapeHTML(book.author)}</p>
           <h1>${escapeHTML(book.title)}</h1>
@@ -416,7 +416,7 @@
       return;
     }
     root.innerHTML = items.map(({ book, quantity }) => `<article class="cart-item">
-      <a class="cart-item__cover" href="product.html?id=${encodeURIComponent(book.id)}"><img src="${coverSource(book)}" alt="${escapeHTML(coverAlt(book))}" width="120" height="170"></a>
+      <a class="cart-item__cover" href="product.html?id=${encodeURIComponent(book.id)}"><img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" width="120" height="170"></a>
       <div><h3><a href="product.html?id=${encodeURIComponent(book.id)}">${escapeHTML(book.title)}</a></h3><p class="muted">${escapeHTML(book.author)}</p><div class="quantity" aria-label="Количество"><button type="button" data-cart-change="${book.id}" data-delta="-1" aria-label="Уменьшить">−</button><span>${quantity}</span><button type="button" data-cart-change="${book.id}" data-delta="1" aria-label="Увеличить">+</button></div></div>
       <div class="cart-item__actions"><strong>${formatPrice(book.price * quantity)}</strong><br><button class="button button--danger button--small" type="button" data-cart-remove="${book.id}">Удалить</button></div>
     </article>`).join("");

@@ -11,6 +11,13 @@ public static class SchemaUpgrader
     public static async Task EnsureSchemaAsync(StoreDbContext db)
     {
         const string sql = """
+            CREATE TABLE IF NOT EXISTS "BookCoverFiles" (
+                "BookId" TEXT NOT NULL CONSTRAINT "PK_BookCoverFiles" PRIMARY KEY,
+                "MediaType" TEXT NOT NULL, "Data" BLOB NOT NULL,
+                CONSTRAINT "FK_BookCoverFiles_Books_BookId"
+                    FOREIGN KEY ("BookId") REFERENCES "Books" ("Id") ON DELETE CASCADE
+            );
+
             CREATE TABLE IF NOT EXISTS "FeedbackEntries" (
                 "Id" INTEGER NOT NULL CONSTRAINT "PK_FeedbackEntries" PRIMARY KEY AUTOINCREMENT,
                 "Name" TEXT NOT NULL, "Email" TEXT NOT NULL, "Phone" TEXT NULL,
@@ -95,6 +102,7 @@ public static class SchemaUpgrader
             CREATE INDEX IF NOT EXISTS "IX_CollectionBooks_BookId" ON "CollectionBooks" ("BookId");
             """;
 
+        await using var transaction = await db.Database.BeginTransactionAsync();
         await db.Database.ExecuteSqlRawAsync(sql);
 
         var bookColumns = await db.Database
@@ -124,5 +132,6 @@ public static class SchemaUpgrader
             """;
 
         await db.Database.ExecuteSqlRawAsync(linkBannersToBooks);
+        await transaction.CommitAsync();
     }
 }
