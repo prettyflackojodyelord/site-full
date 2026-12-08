@@ -1,0 +1,63 @@
+@page "/admin/orders/{id:int}"
+@model Znanie.Pages.Admin.Orders.DetailsModel
+@using Znanie.Data
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    var order = Model.Order;
+    var next = OrderFlow.Next(order.Status);
+    ViewData["Title"] = $"Заказ № {order.Id}";
+}
+<div class="admin-head">
+    <div><h1>Заказ № @order.Id</h1><p>@order.CreatedAt.ToString("dd.MM.yyyy HH:mm") UTC</p></div>
+    <a class="button button--ghost" asp-page="./Index">К списку заказов</a>
+</div>
+<div class="admin-card">
+    <h2>Статус: @OrderFlow.Label(order.Status)</h2>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="form-error" role="alert"></div>
+    }
+    @if (next.Count > 0)
+    {
+        <form method="post" class="form-row">
+            <input type="hidden" name="previousStatus" value="@order.Status">
+            <label class="field">
+                <span>Новый статус</span>
+                <select name="status" required>
+                    <option value="">Выберите статус</option>
+                    @foreach (var value in next)
+                    {
+                        <option value="@value">@OrderFlow.Label(value)</option>
+                    }
+                </select>
+            </label>
+            <button type="submit" class="button">Сохранить статус</button>
+        </form>
+    }
+</div>
+<div class="admin-card" style="overflow-wrap:anywhere">
+    <h2>Получатель</h2>
+    <p>@order.Name · @order.Phone · @order.Email</p>
+    <p>Адрес доставки: @order.Address</p>
+    @if (!string.IsNullOrWhiteSpace(order.Comment))
+    {
+        <p>Комментарий: @order.Comment</p>
+    }
+</div>
+<div class="admin-card">
+    <h2>Состав заказа</h2>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>Книга</th><th>Цена</th><th>Количество</th><th>Сумма</th></tr></thead>
+            <tbody>
+                @foreach (var item in order.Items.OrderBy(item => item.Id))
+                {
+                    <tr><td>@item.Title</td><td>@Order.FormatMoney(item.UnitPrice)</td><td>@item.Quantity</td><td>@Order.FormatMoney(item.Total)</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p>Товары: @Order.FormatMoney(order.Subtotal)</p>
+    <p>Доставка: @Order.FormatMoney(order.DeliveryCost)</p>
+    <p><strong>Итого: @Order.FormatMoney(order.Total)</strong></p>
+</div>

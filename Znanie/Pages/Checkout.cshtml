@@ -1,0 +1,55 @@
+@page "/checkout"
+@model Znanie.Pages.CheckoutModel
+@{
+    ViewData["Title"] = "Оформление заказа — Знание";
+    ViewData["Page"] = "cart";
+}
+<header class="page-hero">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="/">Главная</a><span>·</span><a href="/site/cart.html">Корзина</a><span>·</span><span aria-current="page">Оформление</span>
+        </nav>
+        <p class="eyebrow">Ваш заказ в «Знании»</p>
+        <h1>Оформление заказа</h1>
+    </div>
+</header>
+<section class="section">
+    <div class="container checkout-layout">
+        <form method="post" class="form-card form-grid" data-order-form>
+            <input type="hidden" name="Input.RequestId" value="@Model.RequestId">
+            <h2>Получатель</h2>
+            <div class="field-row">
+                <div class="form-group">
+                    <label asp-for="Input.Name"></label>
+                    <input asp-for="Input.Name" class="field" autocomplete="name" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Input.Phone"></label>
+                    <input asp-for="Input.Phone" type="tel" class="field" autocomplete="tel" maxlength="32" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="Input.Email"></label>
+                <input asp-for="Input.Email" type="email" class="field" autocomplete="email" maxlength="254" required>
+            </div>
+            <h2>Доставка</h2>
+            <div class="form-group">
+                <label asp-for="Input.Address"></label>
+                <input asp-for="Input.Address" class="field" autocomplete="street-address" maxlength="350" required>
+            </div>
+            <div class="form-group">
+                <label asp-for="Input.Comment"></label>
+                <textarea asp-for="Input.Comment" class="textarea" maxlength="1500" placeholder="Необязательно"></textarea>
+            </div>
+            <label class="check-label"><input asp-for="Input.Consent" required> Согласен на обработку контактных данных для выполнения заказа</label>
+            <button class="button" id="checkout-submit" type="submit" disabled>Оформить заказ</button>
+            <div class="form-status" role="status" tabindex="-1"></div>
+            <noscript>Включите JavaScript, чтобы отправить корзину.</noscript>
+        </form>
+        <aside class="summary-card" id="checkout-summary"></aside>
+    </div>
+</section>
+@section Scripts {
+    <script src="/api/catalog.js"></script>
+    <script src="/site/assets/js/app.js" asp-append-version="true"></script>
+}

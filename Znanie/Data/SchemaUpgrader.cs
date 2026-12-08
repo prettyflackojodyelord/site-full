@@ -18,6 +18,23 @@ public static class SchemaUpgrader
                     FOREIGN KEY ("BookId") REFERENCES "Books" ("Id") ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS "Orders" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_Orders" PRIMARY KEY AUTOINCREMENT,
+                "RequestId" TEXT NOT NULL, "Name" TEXT NOT NULL, "Phone" TEXT NOT NULL, "Email" TEXT NOT NULL,
+                "Address" TEXT NOT NULL, "Comment" TEXT NULL, "CreatedAt" TEXT NOT NULL, "Status" INTEGER NOT NULL,
+                "Subtotal" TEXT NOT NULL, "DeliveryCost" TEXT NOT NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_Orders_RequestId" ON "Orders" ("RequestId");
+
+            CREATE TABLE IF NOT EXISTS "OrderItems" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_OrderItems" PRIMARY KEY AUTOINCREMENT,
+                "OrderId" INTEGER NOT NULL, "BookId" TEXT NOT NULL, "Title" TEXT NOT NULL,
+                "UnitPrice" TEXT NOT NULL, "Quantity" INTEGER NOT NULL,
+                CONSTRAINT "FK_OrderItems_Orders_OrderId"
+                    FOREIGN KEY ("OrderId") REFERENCES "Orders" ("Id") ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS "IX_OrderItems_OrderId" ON "OrderItems" ("OrderId");
+
             CREATE TABLE IF NOT EXISTS "FeedbackEntries" (
                 "Id" INTEGER NOT NULL CONSTRAINT "PK_FeedbackEntries" PRIMARY KEY AUTOINCREMENT,
                 "Name" TEXT NOT NULL, "Email" TEXT NOT NULL, "Phone" TEXT NULL,

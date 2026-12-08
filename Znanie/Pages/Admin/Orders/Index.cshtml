@@ -1,0 +1,59 @@
+@page
+@model Znanie.Pages.Admin.Orders.IndexModel
+@using Znanie.Data
+@{
+    Layout = "~/Pages/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "Заказы";
+}
+<div class="admin-head"><div><h1>Заказы</h1><p>Заказы с витрины магазина.</p></div></div>
+<form method="get" class="admin-card form-row">
+    <label class="field"><span>Номер заказа</span><input asp-for="Number" type="number" min="1"></label>
+    <label class="field">
+        <span>Статус</span>
+        <select asp-for="Status">
+            <option value="">Все статусы</option>
+            @foreach (var value in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@value">@OrderFlow.Label(value)</option>
+            }
+        </select>
+    </label>
+    <button class="button" type="submit">Найти</button>
+    <a class="button button--ghost" asp-page="./Index">Сбросить</a>
+</form>
+<div class="admin-card">
+    @if (Model.Orders.Count == 0)
+    {
+        <p>Заказов не найдено.</p>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Номер</th><th>Создан (UTC)</th><th>Получатель</th><th>Сумма</th><th>Статус</th></tr></thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td><a asp-page="./Details" asp-route-id="@order.Id">№ @order.Id</a></td>
+                            <td>@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@order.Name</td>
+                            <td>@Order.FormatMoney(order.Total)</td>
+                            <td>@OrderFlow.Label(order.Status)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<nav aria-label="Страницы заказов">
+    @if (Model.PageNumber > 1)
+    {
+        <a asp-route-p="@(Model.PageNumber - 1)" asp-route-number="@Model.Number" asp-route-status="@Model.Status">Предыдущая</a>
+    }
+    @if (Model.HasNextPage)
+    {
+        <a asp-route-p="@(Model.PageNumber + 1)" asp-route-number="@Model.Number" asp-route-status="@Model.Status">Следующая</a>
+    }
+</nav>

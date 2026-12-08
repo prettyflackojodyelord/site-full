@@ -421,8 +421,8 @@
       <div class="cart-item__actions"><strong>${formatPrice(book.price * quantity)}</strong><br><button class="button button--danger button--small" type="button" data-cart-remove="${book.id}">Удалить</button></div>
     </article>`).join("");
     const subtotal = items.reduce((total, item) => total + item.book.price * item.quantity, 0);
-    const delivery = subtotal >= 2500 ? 0 : 290;
-    summary.innerHTML = `<h2>Итого</h2><div class="summary-row"><span>Товары (${getCartCount()})</span><strong>${formatPrice(subtotal)}</strong></div><div class="summary-row"><span>Доставка</span><strong>${delivery ? formatPrice(delivery) : "Бесплатно"}</strong></div><div class="summary-row summary-row--total"><span>К оплате</span><strong>${formatPrice(subtotal + delivery)}</strong></div><a class="button" href="checkout.html">Оформить заказ</a><p class="muted">Оплата в демонстрационной версии не выполняется.</p>`;
+    const delivery = Math.round(subtotal * 100) >= 250000 ? 0 : 290;
+    summary.innerHTML = `<h2>Итого</h2><div class="summary-row"><span>Товары (${getCartCount()})</span><strong>${formatPrice(subtotal)}</strong></div><div class="summary-row"><span>Доставка</span><strong>${delivery ? formatPrice(delivery) : "Бесплатно"}</strong></div><div class="summary-row summary-row--total"><span>К оплате</span><strong>${formatPrice(subtotal + delivery)}</strong></div><a class="button" href="checkout.html">Оформить заказ</a><p class="muted">Онлайн-оплата недоступна.</p>`;
   }
 
   function initCart() {
@@ -512,18 +512,101 @@
   }
 
   function initCheckout() {
+    const form = $("[data-order-form]");
+    if (!form) return;
+
     const summary = $("#checkout-summary");
-    if (!summary) return;
-    const cart = getCart();
-    const items = Object.entries(cart).map(([id, quantity]) => ({ book: getBook(id), quantity: Number(quantity) })).filter((item) => item.book);
-    const subtotal = items.reduce((total, item) => total + item.book.price * item.quantity, 0);
-    const delivery = subtotal && subtotal < 2500 ? 290 : 0;
-    summary.innerHTML = items.length
-      ? `<h2>Ваш заказ</h2>${items.map((item) => `<div class="summary-row"><span>${escapeHTML(item.book.title)} × ${item.quantity}</span><strong>${formatPrice(item.book.price * item.quantity)}</strong></div>`).join("")}<div class="summary-row"><span>Доставка</span><strong>${delivery ? formatPrice(delivery) : "Бесплатно"}</strong></div><div class="summary-row summary-row--total"><span>Итого</span><strong>${formatPrice(subtotal + delivery)}</strong></div><p class="muted">Заказ и оплата не передаются на сервер.</p>`
-      : `<h2>Ваш заказ</h2><p class="muted">Корзина пуста.</p><a class="button" href="index.html">Вернуться в каталог</a>`;
     const submit = $("#checkout-submit");
-    if (submit) submit.disabled = !items.length;
+    const status = $(".form-status", form);
+    const cart = getCart();
+    const items = Object.entries(cart)
+      .map(([id, quantity]) => ({ book: getBook(id), quantity: Number(quantity) }))
+      .filter(({ book, quantity }) => book && Number.isInteger(quantity) && quantity > 0);
+    const toCents = (price) => Math.round(Number(price) * 100 + 1e-7);
+    const subtotal = items.reduce((total, item) => total + toCents(item.book.price) * item.quantity, 0);
+    const delivery = items.length && subtotal < 250000 ? 29000 : 0;
+    const total = (subtotal + delivery) / 100;
+
+    if (Object.keys(cart).length && !Array.isArray(window.BOOKS)) {
+      summary.innerHTML = '<h2>Ваш заказ</h2><p class="muted">Каталог не загрузился. Обновите страницу.</p>';
+      return;
+    }
+
+    if (items.length !== Object.keys(cart).length) {
+      summary.innerHTML = '<h2>Ваш заказ</h2><p class="muted">В корзине есть недоступные позиции.</p><button class="button button--secondary" type="button">Убрать недоступные позиции</button>';
+      $("button", summary).addEventListener("click", () => {
+        const available = Object.entries(getCart()).filter(([id, quantity]) =>
+          getBook(id) && Number.isInteger(Number(quantity)) && Number(quantity) > 0);
+        writeJSON(CART_KEY, Object.fromEntries(available));
+        window.location.reload();
+      });
+      return;
+    }
+
+    if (!items.length) {
+      summary.innerHTML = '<h2>Ваш заказ</h2><p class="muted">Корзина пуста.</p><a class="button" href="/site/index.html">Вернуться в каталог</a>';
+      return;
+    }
+
+    summary.innerHTML = '<h2>Ваш заказ</h2>' + items.map(({book, quantity}) =>
+      `<div class="summary-row"><span>${escapeHTML(book.title)} × ${quantity}</span><strong>${formatPrice(toCents(book.price) * quantity / 100)}</strong></div>`
+    ).join("") + `<div class="summary-row"><span>Доставка</span><strong>${delivery ? formatPrice(delivery / 100) : "Бесплатно"}</strong></div>
+      <div class="summary-row summary-row--total"><span>Итого</span><strong>${formatPrice(total)}</strong></div>
+      <p class="muted">Онлайн-оплата недоступна.</p>`;
+
+    submit.disabled = false;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+
+      submit.disabled = true;
+      status.classList.remove("is-visible");
+      const data = new FormData(form);
+      data.set("Input.CartJson", JSON.stringify(Object.fromEntries(items.map(({book, quantity}) => [book.id, quantity]))));
+      data.set("Input.ExpectedTotal", total.toFixed(2));
+
+      let accepted = false;
+      try {
+        const response = await fetch(form.action, { method: "POST", body: data });
+        const result = await response.json();
+        if (!response.ok || !Number.isInteger(result.number)) {
+          status.textContent = result.message || "Не удалось оформить заказ. Обновите страницу и попробуйте ещё раз.";
+        } else {
+          accepted = true;
+          if (JSON.stringify(getCart()) === JSON.stringify(cart)) {
+            writeJSON(CART_KEY, {});
+            updateCounters();
+          }
+
+          const receipt = document.createElement("section");
+          receipt.className = "form-card";
+          const heading = document.createElement("h2");
+          heading.textContent = `Заказ № ${result.number} принят`;
+          heading.tabIndex = -1;
+          const note = document.createElement("p");
+          note.textContent = "Сотрудник магазина свяжется с вами по указанным контактам.";
+          const link = document.createElement("a");
+          link.href = "/site/index.html";
+          link.textContent = "Вернуться в каталог";
+          link.className = "button";
+          receipt.append(heading, note, link);
+          form.replaceWith(receipt);
+          heading.focus();
+        }
+      } catch {
+        if (!accepted) {
+          status.textContent = "Не удалось подтвердить отправку. Попробуйте ещё раз на этой странице.";
+        }
+      } finally {
+        if (!accepted) {
+          submit.disabled = false;
+          status.classList.add("is-visible");
+          status.focus();
+        }
+      }
+    });
   }
+
 
   function initGenreLinks() {
     $$('[data-genre-links]').forEach((root) => {

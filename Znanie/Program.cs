@@ -98,6 +98,12 @@ app.Use(async (context, next) =>
         context.Response.Redirect("/about" + context.Request.QueryString);
         return;
     }
+    if (HttpMethods.IsGet(context.Request.Method) &&
+        context.Request.Path.Equals("/site/checkout.html", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Redirect("/checkout" + context.Request.QueryString);
+        return;
+    }
     await next(context);
 });
 app.UseStaticFiles();

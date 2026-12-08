@@ -7,6 +7,8 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
     public DbSet<FeedbackEntry> FeedbackEntries => Set<FeedbackEntry>();
     public DbSet<BookCoverFile> BookCoverFiles => Set<BookCoverFile>();
     public DbSet<Book> Books => Set<Book>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
 
@@ -30,6 +32,9 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
         modelBuilder.Entity<BookCoverFile>().HasKey(cover => cover.BookId);
         modelBuilder.Entity<BookCoverFile>().HasOne<Book>().WithOne()
             .HasForeignKey<BookCoverFile>(cover => cover.BookId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Order>().HasIndex(order => order.RequestId).IsUnique();
+        modelBuilder.Entity<Order>().HasMany(order => order.Items).WithOne()
+            .HasForeignKey(item => item.OrderId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<SiteSetting>().HasKey(setting => setting.Key);
 
         modelBuilder.Entity<StaffUser>()
