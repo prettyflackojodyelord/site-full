@@ -6,6 +6,8 @@ using Znanie.Data;
 
 namespace Znanie.Pages.Admin.Content;
 
+[RequestFormLimits(MultipartBodyLengthLimit = 3 * 1024 * 1024)]
+[RequestSizeLimit(3 * 1024 * 1024)]
 public class EditModel(StoreDbContext db) : PageModel
 {
     public ContentBlock Block { get; private set; } = new();
@@ -14,6 +16,9 @@ public class EditModel(StoreDbContext db) : PageModel
 
     [BindProperty]
     public EditInput Input { get; set; } = new();
+
+    [BindProperty]
+    public IFormFile? ImageUpload { get; set; }
 
     public async Task<IActionResult> OnGetAsync(string code, int id)
     {
@@ -64,6 +69,24 @@ public class EditModel(StoreDbContext db) : PageModel
             return Page();
         }
 
+        if (code == "featured_banners" && string.IsNullOrWhiteSpace(Input.BookId)
+            && !Znanie.Services.BannerLink.IsValid(Input.Link))
+        {
+            ModelState.AddModelError("Input.Link", "Укажите адрес сайта, начинающийся с /, или ссылку http/https.");
+            return Page();
+        }
+
+        BookCoverFile? uploadedImage = null;
+        if (ImageUpload is not null)
+        {
+            uploadedImage = await Znanie.Pages.Admin.Books.EditModel.ReadCoverAsync(ImageUpload, HttpContext.RequestAborted);
+            if (uploadedImage is null)
+            {
+                ModelState.AddModelError(nameof(ImageUpload), "Выберите изображение PNG или JPEG размером до 2 МБ.");
+                return Page();
+            }
+        }
+
         var previousBookId = PropertyValue(item, "BOOK_ID");
         var previousBookTitle = string.IsNullOrWhiteSpace(previousBookId)
             ? null
@@ -92,7 +115,19 @@ public class EditModel(StoreDbContext db) : PageModel
 
         item.Title = title;
         item.PreviewText = Trim(Input.PreviewText);
-        item.ImagePath = selectedBook?.Cover ?? Trim(Input.ImagePath);
+        item.ImagePath = code == "featured_banners" ? Trim(Input.ImagePath) : selectedBook?.Cover ?? Trim(Input.ImagePath);
+        if (uploadedImage is not null)
+        {
+            var storedImage = await db.ContentImages.FindAsync(item.Id);
+            if (storedImage is null)
+            {
+                storedImage = new ContentImage { ContentItemId = item.Id };
+                db.ContentImages.Add(storedImage);
+            }
+            storedImage.MediaType = uploadedImage.MediaType;
+            storedImage.Data = uploadedImage.Data;
+            item.ImagePath = $"/site/uploads/content/{item.Id}?v={DateTime.UtcNow.Ticks}";
+        }
         item.SortOrder = Input.SortOrder;
         item.IsActive = Input.IsActive;
 
@@ -107,7 +142,7 @@ public class EditModel(StoreDbContext db) : PageModel
     }
 
     private Task<ContentBlock?> LoadBlockAsync(string code) =>
-        db.ContentBlocks.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Code == code);
+        db.ContentBlocks.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Code == code && candidate.Code != "home_banners");
 
     private async Task LoadBooksAsync() =>
         Books = await db.Books.AsNoTracking().OrderBy(book => book.Title).ToListAsync();

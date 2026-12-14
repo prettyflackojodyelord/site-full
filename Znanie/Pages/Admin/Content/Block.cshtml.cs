@@ -38,6 +38,13 @@ public class BlockModel(StoreDbContext db) : PageModel
             return Page();
         }
 
+        if (code == "featured_banners" && string.IsNullOrWhiteSpace(Input.BookId)
+            && !Znanie.Services.BannerLink.IsValid(Input.Link))
+        {
+            ModelState.AddModelError("Input.Link", "Укажите адрес сайта, начинающийся с /, или ссылку http/https.");
+            return Page();
+        }
+
         Book? book = null;
         if (!string.IsNullOrWhiteSpace(Input.BookId))
         {
@@ -69,6 +76,7 @@ public class BlockModel(StoreDbContext db) : PageModel
 
     public async Task<IActionResult> OnPostToggleAsync(string code, int id)
     {
+        if (string.Equals(code, "home_banners", StringComparison.OrdinalIgnoreCase)) return NotFound();
         var item = await db.ContentItems.FindAsync(id);
         if (item is not null)
         {
@@ -81,6 +89,7 @@ public class BlockModel(StoreDbContext db) : PageModel
 
     public async Task<IActionResult> OnPostDeleteAsync(string code, int id)
     {
+        if (string.Equals(code, "home_banners", StringComparison.OrdinalIgnoreCase)) return NotFound();
         var item = await db.ContentItems.FindAsync(id);
         if (item is not null)
         {
@@ -98,6 +107,7 @@ public class BlockModel(StoreDbContext db) : PageModel
 
     private async Task<bool> LoadAsync(string code)
     {
+        if (string.Equals(code, "home_banners", StringComparison.OrdinalIgnoreCase)) return false;
         var block = await db.ContentBlocks
             .AsNoTracking()
             .FirstOrDefaultAsync(candidate => candidate.Code == code);

@@ -19,6 +19,7 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
     public DbSet<ContentBlock> ContentBlocks => Set<ContentBlock>();
 
     public DbSet<ContentItem> ContentItems => Set<ContentItem>();
+    public DbSet<ContentImage> ContentImages => Set<ContentImage>();
 
     public DbSet<ContentItemProperty> ContentItemProperties => Set<ContentItemProperty>();
 
@@ -29,6 +30,9 @@ public class StoreDbContext(DbContextOptions<StoreDbContext> options) : DbContex
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Book>().Property(book => book.UpdatedAt).IsConcurrencyToken();
+        modelBuilder.Entity<ContentImage>().HasKey(image => image.ContentItemId);
+        modelBuilder.Entity<ContentImage>().HasOne<ContentItem>().WithOne()
+            .HasForeignKey<ContentImage>(image => image.ContentItemId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<BookCoverFile>().HasKey(cover => cover.BookId);
         modelBuilder.Entity<BookCoverFile>().HasOne<Book>().WithOne()
             .HasForeignKey<BookCoverFile>(cover => cover.BookId).OnDelete(DeleteBehavior.Cascade);

@@ -52,6 +52,7 @@ builder.Services.AddDbContext<StoreDbContext>(options =>
 
 // Аналог Bitrix\Main\Page\Asset: очередь стилей и скриптов для шаблона.
 builder.Services.AddScoped<AssetManager>();
+builder.Services.AddSingleton<CoverResolver>();
 // Реестр шаблонов из каталога Templates/ (аналог local/templates).
 builder.Services.AddSingleton<TemplateRegistry>();
 // Выбор активного шаблона из SiteSettings (аналог «Шаблон сайта» в настройках сайта).
@@ -104,6 +105,36 @@ app.Use(async (context, next) =>
         context.Response.Redirect("/checkout" + context.Request.QueryString);
         return;
     }
+    // Сохраняем адреса из закладок, прежних пунктов меню и баннеров в базе.
+    if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+    {
+        var request = context.Request;
+        var path = request.Path;
+        if (path == "/site/index.html" || path == "/site/category.html" || path == "/site/search.html")
+        {
+            var genre = request.Query["genre"].ToString();
+            var target = "/catalog";
+            if (genre.Length > 0) target += "/" + Uri.EscapeDataString(genre);
+            var filters = QueryString.Create(request.Query.Where(p =>
+                !p.Key.Equals("genre", StringComparison.OrdinalIgnoreCase)));
+            context.Response.Redirect(target + filters);
+            return;
+        }
+        if (path == "/site/product.html")
+        {
+            var id = request.Query["id"].ToString();
+            var db = context.RequestServices.GetRequiredService<StoreDbContext>();
+            var genre = await db.Books.Where(b => b.Id == id).Select(b => b.Genre)
+                .FirstOrDefaultAsync(context.RequestAborted);
+            if (genre == null)
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+            context.Response.Redirect($"/catalog/{Uri.EscapeDataString(genre)}/{Uri.EscapeDataString(id)}");
+            return;
+        }
+    }
     await next(context);
 });
 app.UseStaticFiles();
@@ -118,9 +149,10 @@ app.MapGet("/api/books/{id}", async (string id, StoreDbContext db) =>
         is { } book ? Results.Ok(book) : Results.NotFound());
 
 // Собирает window.BOOKS и window.GENRES для статических страниц витрины в wwwroot/site.
-app.MapGet("/api/catalog.js", async (StoreDbContext db, HttpContext context) =>
+app.MapGet("/api/catalog.js", async (StoreDbContext db, HttpContext context, CoverResolver covers) =>
 {
     var books = await db.Books.AsNoTracking().ToListAsync();
+    foreach (var book in books) book.Cover = covers.Resolve(book.Cover);
     var genres = await File.ReadAllTextAsync(Path.Combine(app.Environment.ContentRootPath, "Data", "genres.json"));
     var json = System.Text.Json.JsonSerializer.Serialize(books, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
     context.Response.Headers.CacheControl = "no-store";
@@ -134,6 +166,15 @@ app.MapGet("/site/uploads/books/{id}", async (string id, StoreDbContext db, Http
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers.CacheControl = "no-cache";
     return Results.File(cover.Data, cover.MediaType);
+});
+
+app.MapGet("/site/uploads/content/{id:int}", async (int id, StoreDbContext db, HttpContext context) =>
+{
+    var image = await db.ContentImages.AsNoTracking().SingleOrDefaultAsync(item => item.ContentItemId == id);
+    if (image is null) return Results.NotFound();
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers.CacheControl = "no-cache";
+    return Results.File(image.Data, image.MediaType);
 });
 
 app.MapRazorPages();

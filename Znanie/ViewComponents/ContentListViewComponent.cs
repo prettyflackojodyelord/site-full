@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Znanie.Data;
+using Znanie.Services;
 
 namespace Znanie.ViewComponents;
 
@@ -9,7 +10,7 @@ namespace Znanie.ViewComponents;
 /// type — тип инфоблока, code — символьный код, count — сколько вывести,
 /// sortBy/order — сортировка, template — имя шаблона компонента.
 /// </summary>
-public sealed class ContentListViewComponent(StoreDbContext db) : ViewComponent
+public sealed class ContentListViewComponent(StoreDbContext db, CoverResolver covers) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync(
         string type = "lab_content",
@@ -68,7 +69,7 @@ public sealed class ContentListViewComponent(StoreDbContext db) : ViewComponent
                     Id = item.Id,
                     Title = item.Title,
                     PreviewText = item.PreviewText,
-                    ImageUrl = NormalizeImage(item.ImagePath),
+                    ImageUrl = NormalizeImage(covers.Resolve(item.ImagePath)),
                     Link = properties.GetValueOrDefault("LINK"),
                     IconClass = properties.GetValueOrDefault("ICON_CLASS"),
                     Properties = properties,
@@ -105,7 +106,7 @@ public sealed class ContentListViewComponent(StoreDbContext db) : ViewComponent
                     {
                         Title = string.IsNullOrWhiteSpace(view.Title) ? book.Title : view.Title,
                         Link = $"/site/product.html?id={Uri.EscapeDataString(book.Id)}",
-                        ImageUrl = NormalizeImage(book.Cover),
+                        ImageUrl = code == "featured_banners" ? view.ImageUrl : NormalizeImage(covers.Resolve(book.Cover)),
                     };
                 })
                 .ToList();

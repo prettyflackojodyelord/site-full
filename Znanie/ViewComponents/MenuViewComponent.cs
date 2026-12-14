@@ -29,8 +29,10 @@ public sealed class MenuViewComponent(StoreDbContext db) : ViewComponent
         var links = items
             .Select(item => new MenuLink(
                 item.Title,
-                item.Url,
-                IsCurrent: NormalizePath(item.Url) == currentPath,
+                item.Url == "/site/index.html" ? "/catalog" : item.Url,
+                IsCurrent: item.Url is "/site/index.html" or "/catalog" or "/catalog/"
+                    ? HttpContext.Request.Path.StartsWithSegments("/catalog")
+                    : NormalizePath(item.Url) == currentPath,
                 item.CssClass))
             .ToList();
 

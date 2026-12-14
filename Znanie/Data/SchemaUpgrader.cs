@@ -85,6 +85,13 @@ public static class SchemaUpgrader
             CREATE INDEX IF NOT EXISTS "IX_ContentItems_ContentBlockId_SortOrder"
                 ON "ContentItems" ("ContentBlockId", "SortOrder");
 
+            CREATE TABLE IF NOT EXISTS "ContentImages" (
+                "ContentItemId" INTEGER NOT NULL CONSTRAINT "PK_ContentImages" PRIMARY KEY,
+                "MediaType" TEXT NOT NULL, "Data" BLOB NOT NULL,
+                CONSTRAINT "FK_ContentImages_ContentItems_ContentItemId"
+                    FOREIGN KEY ("ContentItemId") REFERENCES "ContentItems" ("Id") ON DELETE CASCADE
+            );
+
             CREATE TABLE IF NOT EXISTS "ContentItemProperties" (
                 "Id" INTEGER NOT NULL CONSTRAINT "PK_ContentItemProperties" PRIMARY KEY AUTOINCREMENT,
                 "ContentItemId" INTEGER NOT NULL,
@@ -131,24 +138,6 @@ public static class SchemaUpgrader
             await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Books\" ADD COLUMN \"UpdatedAt\" TEXT NULL;");
         }
 
-        // Разовое дополнение: у старых баннеров ссылка уже вела на товар,
-        // поэтому проставляем BOOK_ID, чтобы картинка и ссылка брались из каталога.
-        const string linkBannersToBooks = """
-            INSERT INTO "ContentItemProperties" ("ContentItemId", "Code", "Value")
-            SELECT item."Id", 'BOOK_ID', substr(link."Value", instr(link."Value", 'id=') + 3)
-            FROM "ContentItems" item
-            JOIN "ContentBlocks" block ON block."Id" = item."ContentBlockId"
-            JOIN "ContentItemProperties" link
-                ON link."ContentItemId" = item."Id" AND link."Code" = 'LINK'
-            WHERE block."Code" = 'home_banners'
-              AND link."Value" LIKE '/site/product.html?id=%'
-              AND NOT EXISTS (
-                  SELECT 1 FROM "ContentItemProperties" existing
-                  WHERE existing."ContentItemId" = item."Id" AND existing."Code" = 'BOOK_ID'
-              );
-            """;
-
-        await db.Database.ExecuteSqlRawAsync(linkBannersToBooks);
         await transaction.CommitAsync();
     }
 }

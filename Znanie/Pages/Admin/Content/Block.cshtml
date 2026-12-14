@@ -15,6 +15,10 @@
 <div class="admin-card">
     <h2>Добавить элемент</h2>
     <form method="post" asp-page-handler="Add" class="form-row" style="margin-top:14px">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="form-error" role="alert"></div>
+        }
         <label class="field" style="flex:2 1 260px">
             <span>Книга из каталога</span>
             <select asp-for="Input.BookId">
@@ -38,6 +42,14 @@
             <span>Картинка</span>
             <input asp-for="Input.ImagePath" autocomplete="off" placeholder="assets/covers/1984.jpg">
         </label>
+        @if (Model.Block.Code == "featured_banners")
+        {
+            <label class="field" style="flex:2 1 220px">
+                <span>Описание</span>
+                <input asp-for="Input.PreviewText" autocomplete="off">
+            </label>
+            <p class="admin-note">Чтобы загрузить картинку с компьютера, добавьте баннер и нажмите «Изменить».</p>
+        }
         <label class="field" style="flex:0 1 110px">
             <span>Порядок</span>
             <input asp-for="Input.SortOrder" type="number" min="0" step="10">

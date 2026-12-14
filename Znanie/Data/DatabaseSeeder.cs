@@ -17,6 +17,7 @@ public static class DatabaseSeeder
         await SeedSettingsAsync(db);
         await SeedStaffAsync(db, configuration);
         await SeedContentAsync(db);
+        await SeedFeaturedBannersAsync(db);
         await SeedCollectionsAsync(db);
     }
 
@@ -51,7 +52,7 @@ public static class DatabaseSeeder
         db.MenuItems.AddRange(
             CreateMenu("header_nav", [
                 ("Главная", "/"),
-                ("Каталог", "/site/index.html"),
+                ("Каталог", "/catalog"),
                 ("Карты", "/site/cards.html"),
                 ("О нас", "/site/about.html"),
                 ("Контакты", "/site/contacts.html"),
@@ -145,23 +146,40 @@ public static class DatabaseSeeder
             CreateContentItem("Дзен", 40, "https://dzen.ru/znanie_books", "social-links__link--dzen"),
         ]);
 
-        var banners = new ContentBlock
-        {
-            Type = "lab_content",
-            Code = "home_banners",
-            Name = "Баннеры",
-            Description = "Промо-баннеры на главной странице.",
-            SortOrder = 20,
-        };
-
-        banners.Items.AddRange([
-            CreateContentItem("Антиутопия «1984»", 10, "/site/product.html?id=1984", null, "assets/covers/1984.jpg", "1984"),
-            CreateContentItem("Мастер и Маргарита", 20, "/site/product.html?id=master-i-margarita", null, "assets/covers/master-i-margarita.jpg", "master-i-margarita"),
-            CreateContentItem("Цветы для Элджернона", 30, "/site/product.html?id=flowers-for-algernon", null, "assets/covers/flowers-for-algernon.jpg", "flowers-for-algernon"),
-        ]);
-
-        db.ContentBlocks.AddRange(social, banners);
+        db.ContentBlocks.Add(social);
         await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedFeaturedBannersAsync(StoreDbContext db)
+    {
+        const string marker = "featured_banners.initialized";
+        if (await db.SiteSettings.AnyAsync(setting => setting.Key == marker)) return;
+        if (!await db.ContentBlocks.AnyAsync(block => block.Code == "featured_banners"))
+        {
+            var banners = new ContentBlock
+            {
+                Type = "lab_content", Code = "featured_banners", Name = "Баннеры главной",
+                Description = "Слайды с изображением, текстом и ссылкой.", SortOrder = 20
+            };
+            banners.Items.AddRange([
+                Banner("Истории, которые остаются", "Откройте русскую классику заново.",
+                    "/catalog/russian-classics", "assets/images/reading-banner.webp", 10),
+                Banner("Мир между страниц", "Фантастика и истории о будущем.",
+                    "/catalog/science-fiction", "assets/images/space-banner.webp", 20),
+                Banner("Книга для вашего вечера", "Выберите следующую историю в каталоге.",
+                    "/catalog", "assets/images/window-banner.webp", 30)
+            ]);
+            db.ContentBlocks.Add(banners);
+        }
+        db.SiteSettings.Add(new SiteSetting { Key = marker, Value = "1" });
+        await db.SaveChangesAsync();
+    }
+
+    private static ContentItem Banner(string title, string description, string link, string imagePath, int order)
+    {
+        var item = CreateContentItem(title, order, link, imagePath: imagePath);
+        item.PreviewText = description;
+        return item;
     }
 
     private static async Task SeedCollectionsAsync(StoreDbContext db)

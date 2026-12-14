@@ -1,9 +1,10 @@
 @model Znanie.Data.Book
+@inject Znanie.Services.CoverResolver Covers
 @{
-    var cover = Model.Cover;
+    var cover = Covers.Resolve(Model.Cover);
     var url = string.IsNullOrWhiteSpace(cover)
         ? "/site/assets/images/logo-embedded.png"
-        : cover.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || cover.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+        : cover.StartsWith('/') || cover.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || cover.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
             ? cover
             : "/site/" + cover.TrimStart('/');
 }

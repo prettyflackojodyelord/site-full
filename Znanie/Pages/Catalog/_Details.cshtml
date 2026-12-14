@@ -1,0 +1,57 @@
+@model Znanie.Pages.Catalog.IndexModel
+@using System.Globalization
+@{
+    var book = Model.Book!;
+    var ru = CultureInfo.GetCultureInfo("ru-RU");
+}
+<article class="product-layout" id="product-content">
+    <div class="product-gallery">
+        <div class="product-gallery__main"><partial name="/Pages/LabCatalog/_CatalogCover.cshtml" model="book" /></div>
+    </div>
+    <div class="product-info">
+        <p class="product-info__author">@book.Author</p>
+        <h1>@book.Title</h1>
+        <div class="product-info__meta">
+            <span class="rating">★ @book.Rating.ToString("0.0") / 5</span>
+            @if (book.Year > 0) { <span>@book.Year г.</span> }
+            <a class="text-link" href="/catalog/@book.Genre">@book.GenreLabel</a>
+        </div>
+        <p class="muted">@book.Description</p>
+        <div class="product-info__price">
+            @book.Price.ToString("N0", ru) ₽
+            @if (book.OldPrice is decimal old) { <s class="muted">@old.ToString("N0", ru) ₽</s> }
+        </div>
+        <div class="product-actions">
+            <button type="button" class="button" data-add-cart="@book.Id">Добавить в корзину</button>
+            <button type="button" class="button button--secondary" data-favorite="@book.Id" aria-pressed="false">В избранное</button>
+        </div>
+        <dl class="spec-grid">
+            <div><dt>Автор</dt><dd>@book.Author</dd></div>
+            <div><dt>Жанр</dt><dd>@book.GenreLabel</dd></div>
+            @if (book.Pages > 0) { <div><dt>Страниц</dt><dd>@book.Pages</dd></div> }
+            @if (!string.IsNullOrWhiteSpace(book.CoverType)) { <div><dt>Переплёт</dt><dd>@book.CoverType</dd></div> }
+            @if (!string.IsNullOrWhiteSpace(book.Format)) { <div><dt>Формат</dt><dd>@book.Format</dd></div> }
+            <div><dt>Язык</dt><dd>Русский</dd></div>
+        </dl>
+    </div>
+</article>
+<section class="section">
+    <div class="section-heading"><h2>Отзывы</h2></div>
+    <p class="muted">Демонстрационные отзывы, не подтверждённые покупкой.</p>
+    <div class="review-list" id="product-reviews">
+        <article class="review-card"><div class="review-card__header"><strong>Анна</strong><span class="muted">12 октября 2026</span></div><div class="rating">★★★★★</div><p>Выразительное издание и удобный формат.</p></article>
+        <article class="review-card"><div class="review-card__header"><strong>Илья</strong><span class="muted">3 сентября 2026</span></div><div class="rating">★★★★★</div><p>Хороший повод перечитать книгу.</p></article>
+    </div>
+</section>
+@if (Model.Related.Count > 0)
+{
+    <section>
+        <div class="section-heading"><h2>Похожие книги</h2><a class="text-link" href="/catalog">Весь каталог</a></div>
+        <div class="book-grid" id="related-books">
+            @foreach (var related in Model.Related)
+            {
+                <partial name="_BookCard" model="related" />
+            }
+        </div>
+    </section>
+}

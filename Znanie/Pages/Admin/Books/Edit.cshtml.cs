@@ -170,7 +170,7 @@ public class EditModel(StoreDbContext db, IWebHostEnvironment environment) : Pag
         return Page();
     }
 
-    private static async Task<BookCoverFile?> ReadCoverAsync(IFormFile upload, CancellationToken cancellationToken)
+    public static async Task<BookCoverFile?> ReadCoverAsync(IFormFile upload, CancellationToken cancellationToken)
     {
         if (upload.Length is < 16 or > MaxCoverSize)
         {

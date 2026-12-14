@@ -1,0 +1,43 @@
+@page "/catalog/{sectionCode?}/{bookId?}"
+@model Znanie.Pages.Catalog.IndexModel
+@{
+    var title = Model.Book?.Title ?? Model.Genre?.Label ?? "Каталог книг";
+    ViewData["Title"] = $"{title} — Знание";
+    ViewData["Page"] = "catalog";
+    ViewData["Description"] = Model.Book?.Description ?? Model.Genre?.Description ?? "Книги по жанру, автору, цене и году издания.";
+}
+<div class="container store-catalog">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a><span>›</span>
+        @if (Model.Genre != null)
+        {
+            <a href="/catalog">Каталог</a><span>›</span>
+        }
+        @if (Model.Book != null)
+        {
+            <a href="/catalog/@Model.Genre!.Id">@Model.Genre.Label</a><span>›</span>
+        }
+        <span aria-current="page">@title</span>
+    </nav>
+    @if (Model.Book != null)
+    {
+        <partial name="_Details" model="Model" />
+    }
+    else
+    {
+        <header class="store-heading">
+            <h1>@title</h1>
+            @if (Model.Genre != null) { <p class="muted">@Model.Genre.Description</p> }
+        </header>
+        <div class="catalog-layout">
+            <partial name="_Filters" model="Model" />
+            <partial name="_Results" model="Model" />
+        </div>
+    }
+</div>
+@section Scripts {
+    @if (Model.Book == null)
+    {
+        <script src="~/templates/znanie/catalog.js" asp-append-version="true"></script>
+    }
+}

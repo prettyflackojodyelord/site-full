@@ -18,6 +18,10 @@ public class IndexModel(StoreDbContext db) : PageModel
     public async Task<IActionResult> OnPostAddAsync()
     {
         var code = (Input.Code ?? "").Trim().ToLowerInvariant();
+        if (code == "home_banners")
+        {
+            ModelState.AddModelError("Input.Code", "Этот код больше не используется.");
+        }
         if (code.Length > 0)
         {
             var exists = await db.ContentBlocks.AnyAsync(block => block.Type == Input.Type && block.Code == code);
@@ -63,6 +67,7 @@ public class IndexModel(StoreDbContext db) : PageModel
     {
         Blocks = await db.ContentBlocks
             .AsNoTracking()
+            .Where(block => block.Code != "home_banners")
             .OrderBy(block => block.SortOrder)
             .ThenBy(block => block.Name)
             .Select(block => new BlockRow(block, block.Items.Count))

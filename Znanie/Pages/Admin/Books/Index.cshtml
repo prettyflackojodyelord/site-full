@@ -56,7 +56,7 @@
                             <td>
                                 <div class="admin-actions">
                                     <a class="button button--ghost button--small" asp-page="./Edit" asp-route-id="@book.Id">Изменить</a>
-                                    <a class="button button--ghost button--small" href="/site/product.html?id=@Uri.EscapeDataString(book.Id)" target="_blank" rel="noopener">На сайте</a>
+                                    <a class="button button--ghost button--small" href="/catalog/@book.Genre/@book.Id" target="_blank" rel="noopener">На сайте</a>
                                     <form method="post" asp-page-handler="Delete" asp-route-id="@book.Id" onsubmit="return confirm('Удалить книгу?');">
                                         <button class="button button--danger" type="submit">Удалить</button>
                                     </form>

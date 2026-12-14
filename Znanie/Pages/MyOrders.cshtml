@@ -1,0 +1,24 @@
+@page "/orders"
+@model Znanie.Pages.MyOrdersModel
+@{
+    ViewData["Title"] = "Мои заказы — Знание";
+    ViewData["Page"] = "orders";
+}
+<header class="page-hero">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span>·</span><span aria-current="page">Мои заказы</span></nav>
+        <p class="eyebrow">Личный список</p>
+        <h1>Мои заказы</h1>
+        <p>Здесь появятся заказы, оформленные в этом браузере.</p>
+    </div>
+</header>
+<section class="section">
+    <div class="container">
+        <form method="post" id="orders-token-form"></form>
+        <div id="customer-orders" aria-live="polite"><p class="muted">Загружаем заказы…</p></div>
+        <noscript>Для просмотра заказов включите JavaScript.</noscript>
+    </div>
+</section>
+@section Scripts {
+    <script src="/site/assets/js/orders.js" asp-append-version="true"></script>
+}

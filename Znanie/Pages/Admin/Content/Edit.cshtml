@@ -13,7 +13,8 @@
 </div>
 
 <div class="admin-card">
-    <form method="post" class="form-row">
+    <form method="post" enctype="multipart/form-data" class="form-row">
+        <div asp-validation-summary="All" class="form-error"></div>
         <label class="field" style="flex:2 1 240px">
             <span>Название</span>
             <input asp-for="Input.Title" autocomplete="off">
@@ -28,7 +29,7 @@
                     <option value="@book.Id" data-title="@book.Title">@book.Title — @book.Author</option>
                 }
             </select>
-            <span class="admin-note" style="margin:0">Если выбрана книга, ссылка и картинка берутся из каталога.</span>
+            <span class="admin-note" style="margin:0">Если выбрана книга, ссылка ведёт на её страницу.</span>
         </label>
         <label class="field" style="flex:2 1 240px">
             <span>Ссылка</span>
@@ -41,6 +42,11 @@
         <label class="field" style="flex:2 1 240px">
             <span>Картинка</span>
             <input asp-for="Input.ImagePath" autocomplete="off" placeholder="assets/covers/1984.jpg">
+        </label>
+        <label class="field" style="flex:2 1 240px">
+            <span>Загрузить или заменить картинку (PNG/JPEG, до 2 МБ)</span>
+            <input asp-for="ImageUpload" type="file" accept="image/png,image/jpeg">
+            <span class="field__error" asp-validation-for="ImageUpload"></span>
         </label>
         <label class="field" style="flex:2 1 240px">
             <span>Подпись</span>

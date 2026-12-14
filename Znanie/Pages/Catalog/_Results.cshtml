@@ -1,0 +1,27 @@
+@model Znanie.Pages.Catalog.IndexModel
+<div id="catalog-results">
+    <div class="catalog-toolbar">
+        <p id="catalog-count" class="muted" aria-live="polite">@CatalogText.Count(Model.Books.Count)</p>
+        <div class="catalog-toolbar__controls">
+            <label for="catalog-sort">Сортировка</label>
+            <select class="select" asp-for="Sort" id="catalog-sort" form="catalog-filters">
+                <option value="rating-desc">По рейтингу</option>
+                <option value="price-asc">Цена по возрастанию</option>
+                <option value="price-desc">Цена по убыванию</option>
+                <option value="year-desc">Сначала новые</option>
+                <option value="year-asc">Сначала ранние</option>
+                <option value="title-asc">По названию</option>
+            </select>
+        </div>
+    </div>
+    <div class="book-grid" id="catalog-grid">
+        @if (Model.Books.Count == 0)
+        {
+            <div class="empty-state"><h2>Ничего не найдено</h2><p>Попробуйте другой запрос или измените фильтры.</p><a class="text-link" href="/catalog" data-reset-filters>Сбросить фильтры</a></div>
+        }
+        @foreach (var book in Model.Books)
+        {
+            <partial name="_BookCard" model="book" />
+        }
+    </div>
+</div>

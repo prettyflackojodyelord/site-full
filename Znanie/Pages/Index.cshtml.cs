@@ -19,6 +19,8 @@ public class IndexModel : PageModel
         _environment = environment;
     }
 
+    public int BookCount { get; private set; }
+
     public IReadOnlyList<Book> Popular { get; private set; } = [];
 
     public IReadOnlyList<Book> Newest { get; private set; } = [];
@@ -51,7 +53,8 @@ public class IndexModel : PageModel
             .OrderBy(book => Array.IndexOf(EditorPickIds, book.Id))
             .ToList();
 
-        Genres = await LoadGenresAsync();
+        Genres = await GenreInfo.LoadAsync(_environment);
+        BookCount = books.Count;
 
         Collections = await _db.Collections
             .AsNoTracking()
@@ -70,9 +73,13 @@ public class IndexModel : PageModel
         ViewData["Page"] = "home";
     }
 
-    private async Task<List<GenreInfo>> LoadGenresAsync()
+}
+
+public sealed class GenreInfo
+{
+    public static async Task<List<GenreInfo>> LoadAsync(IWebHostEnvironment environment)
     {
-        var path = Path.Combine(_environment.ContentRootPath, "Data", "genres.json");
+        var path = Path.Combine(environment.ContentRootPath, "Data", "genres.json");
         if (!System.IO.File.Exists(path))
         {
             return [];
@@ -82,10 +89,7 @@ public class IndexModel : PageModel
         return await JsonSerializer.DeserializeAsync<List<GenreInfo>>(
             stream, new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? [];
     }
-}
 
-public sealed class GenreInfo
-{
     public string Id { get; set; } = "";
 
     public string Label { get; set; } = "";

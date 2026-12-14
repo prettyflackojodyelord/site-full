@@ -1,0 +1,38 @@
+@model Znanie.Pages.Catalog.IndexModel
+<form method="get" action="@Context.Request.Path" class="filters" id="catalog-filters" aria-label="Фильтры каталога">
+    <nav class="filter-group" aria-label="Разделы каталога">
+        <span class="filter-group__title">Жанр</span>
+        <div class="check-list">
+            <a href="@Model.SectionUrl(null)" data-section="/catalog" aria-current="@(Model.Genre == null ? "page" : null)">Все книги</a>
+            @foreach (var genre in Model.Genres)
+            {
+                <a href="@Model.SectionUrl(genre.Id)" data-section="/catalog/@genre.Id" aria-current="@(Model.Genre == genre ? "page" : null)">@genre.Label</a>
+            }
+        </div>
+    </nav>
+    <details class="catalog-ranges" open>
+        <summary>Поиск, цена и год издания</summary>
+        <div class="filter-group">
+            <label class="filter-group__title" for="catalog-q">Поиск по каталогу</label>
+            <input class="field" id="catalog-q" name="q" value="@Model.Q" type="search" placeholder="Книга или автор">
+        </div>
+        <div class="filter-group">
+            <span class="filter-group__title">Цена, ₽</span>
+            <div class="range-row">
+                <input class="field" name="priceFrom" value="@Model.PriceFrom" id="price-from" type="number" min="0" step="any" placeholder="От" aria-label="Цена от">
+                <input class="field" name="priceTo" value="@Model.PriceTo" id="price-to" type="number" min="0" step="any" placeholder="До" aria-label="Цена до">
+            </div>
+        </div>
+        <div class="filter-group">
+            <span class="filter-group__title">Первое издание</span>
+            <div class="range-row">
+                <input class="field" name="yearFrom" value="@Model.YearFrom" id="year-from" type="number" min="0" max="2100" placeholder="От" aria-label="Год от">
+                <input class="field" name="yearTo" value="@Model.YearTo" id="year-to" type="number" min="0" max="2100" placeholder="До" aria-label="Год до">
+            </div>
+        </div>
+        <div class="store-buttons">
+            <button class="button button--small" type="submit">Применить</button>
+            <a class="text-link" href="/catalog" data-reset-filters>Сбросить</a>
+        </div>
+    </details>
+</form>

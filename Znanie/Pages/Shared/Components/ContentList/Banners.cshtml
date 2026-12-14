@@ -1,22 +1,33 @@
 @model Znanie.ViewComponents.ContentListViewModel
 @if (Model.Items.Count > 0)
 {
-    <section class="home-banners" aria-label="@Model.Block.Name">
+    <section class="section featured" aria-label="Книжные подборки">
         <div class="container">
-            <div class="home-banners__grid">
+            <div class="featured__head">
+                <div><p class="eyebrow">Выбор «Знания»</p><h2>Откройте новую историю</h2></div>
+                @if (Model.Items.Count > 1)
+                {
+                    <div class="featured__controls">
+                        <button class="icon-button" type="button" data-rail-target="featured-rail" data-rail-direction="prev" aria-label="Предыдущий баннер">←</button>
+                        <button class="icon-button" type="button" data-rail-target="featured-rail" data-rail-direction="next" aria-label="Следующий баннер">→</button>
+                    </div>
+                }
+            </div>
+            <div class="featured__rail" id="featured-rail">
                 @foreach (var item in Model.Items)
                 {
-                    <article class="home-banners__item">
-                        <a class="home-banners__link" href="@(string.IsNullOrWhiteSpace(item.Link) ? "#" : item.Link)">
+                    <article class="featured__slide">
+                        <a class="featured__link" href="@(string.IsNullOrWhiteSpace(item.Link) ? "/catalog" : item.Link)">
                             @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                             {
-                                <img class="home-banners__image" src="@item.ImageUrl" alt="@item.Title" loading="lazy">
+                                <img class="featured__image" src="@item.ImageUrl" alt="" loading="lazy" decoding="async">
                             }
-                            else
-                            {
-                                <div class="home-banners__placeholder">@item.Title</div>
-                            }
-                            <span class="home-banners__caption">@item.Title</span>
+                            <span class="featured__shade"></span>
+                            <span class="featured__copy">
+                                <strong>@item.Title</strong>
+                                @if (!string.IsNullOrWhiteSpace(item.PreviewText)) { <span>@item.PreviewText</span> }
+                                <span class="featured__action">Подробнее <span aria-hidden="true">↗</span></span>
+                            </span>
                         </a>
                     </article>
                 }

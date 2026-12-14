@@ -43,6 +43,7 @@
     $$("[data-favorite]").forEach((button) => {
       const active = favorites.includes(button.dataset.favorite);
       button.setAttribute("aria-pressed", String(active));
+      if (button.closest(".product-actions")) button.textContent = active ? "В избранном" : "В избранное";
       button.setAttribute("aria-label", active ? "Удалить из избранного" : "Добавить в избранное");
     });
   }
@@ -126,6 +127,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("catalog:updated", syncFavorites);
+    window.addEventListener("pageshow", () => { syncFavorites(); updateCounters(); });
     initMenuToggle();
     initRails();
     initBackToTop();

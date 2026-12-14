@@ -95,12 +95,12 @@
     const isFavorite = favorites.includes(book.id);
     return `<article class="book-card reveal" data-book-id="${escapeHTML(book.id)}">
       <button class="book-card__favorite" type="button" data-favorite="${escapeHTML(book.id)}" aria-label="${isFavorite ? "Удалить из избранного" : "Добавить в избранное"}" aria-pressed="${isFavorite}">♡</button>
-      <a class="book-card__media" href="product.html?id=${encodeURIComponent(book.id)}">
-        <img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" loading="lazy" width="600" height="840">
+      <a class="book-card__media" href="/catalog/${encodeURIComponent(book.genre)}/${encodeURIComponent(book.id)}">
+        <img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" loading="lazy" decoding="async" width="600" height="840">
         ${book.badge ? `<span class="badge book-card__badge">${escapeHTML(book.badge)}</span>` : ""}
       </a>
       <div class="book-card__meta"><span>${escapeHTML(book.genreLabel)}</span><span class="rating" aria-label="Демонстрационный рейтинг ${book.rating} из 5">★ ${book.rating.toFixed(1)}</span></div>
-      <h3 class="book-card__title"><a href="product.html?id=${encodeURIComponent(book.id)}">${escapeHTML(book.title)}</a></h3>
+      <h3 class="book-card__title"><a href="/catalog/${encodeURIComponent(book.genre)}/${encodeURIComponent(book.id)}">${escapeHTML(book.title)}</a></h3>
       <p class="book-card__author">${escapeHTML(book.author)}</p>
       <ul class="book-card__features" aria-label="Характеристики"><li>${book.year}</li><li>${escapeHTML(book.coverType)}</li></ul>
       <div class="book-card__footer">
@@ -128,22 +128,23 @@
       <header class="site-header">
         <div class="container site-header__top">
           <a class="brand brand--full" href="main.html" aria-label="Знание — на главную">
-            <img class="brand__mark" src="assets/images/logo-light.png" alt="Знание — Читай. Учись. Расти." width="240" height="120">
+            <img class="brand__mark" src="assets/images/logo-light.webp" alt="Знание — Читай. Учись. Расти." width="240" height="120">
           </a>
           <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
             ${link("main.html", "Главная", "home")}
-            ${link("index.html", "Каталог", "catalog")}
+            ${link("/catalog", "Каталог", "catalog")}
             ${link("cards.html", "Карты", "cards")}
             ${link("about.html", "О нас", "about")}
             ${link("contacts.html", "Контакты", "contacts")}
             ${link("info.html", "Оплата и доставка", "info")}
           </nav>
-          <form class="header-search" action="search.html" role="search">
+          <form class="header-search" action="/catalog" role="search">
             <label class="visually-hidden" for="header-query">Поиск по книгам</label>
             <input id="header-query" name="q" type="search" autocomplete="off" placeholder="Книга или автор" required>
             <button type="submit" aria-label="Найти">⌕</button>
           </form>
           <div class="header-actions">
+            <a class="header-action" href="/orders" aria-label="Мои заказы" title="Мои заказы">${svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')}</a>
             <a class="header-action" href="favorites.html" aria-label="Избранное">♡<span class="header-action__count" data-favorites-count>0</span></a>
             <a class="header-action" href="cart.html" aria-label="Корзина">${basketIcon}<span class="header-action__count" data-cart-count>0</span></a>
             <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню">☰</button>
@@ -157,9 +158,10 @@
         </nav>
       </header>
       <nav class="mobile-nav" aria-label="Мобильная навигация">
-        ${mobileLink("index.html", "Каталог", "catalog", svg('<path d="M4 5a2 2 0 0 1 2-2h14v17H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h14M8 7h8"/>'))}
+        ${mobileLink("/catalog", "Каталог", "catalog", svg('<path d="M4 5a2 2 0 0 1 2-2h14v17H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h14M8 7h8"/>'))}
         ${mobileLink("favorites.html", "Избранное", "favorites", svg('<path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8z"/>'), '<span class="mobile-nav__count" data-favorites-count aria-hidden="true">0</span>')}
         ${mobileLink("cart.html", "Корзина", "cart", basketIcon, '<span class="mobile-nav__count" data-cart-count aria-hidden="true">0</span>')}
+        ${mobileLink("/orders", "Заказы", "orders", svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'))}
         ${mobileLink("cards.html", "Карты", "cards", svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/>'))}
       </nav>
       <a class="back-to-top" href="#site-header" aria-label="Вернуться наверх" hidden>↑</a>`;
@@ -178,9 +180,9 @@
     if (!root) return;
     root.innerHTML = `<footer class="site-footer">
       <div class="container site-footer__grid">
-        <div><a class="brand brand--compact" href="main.html" aria-label="Знание — на главную"><img class="brand__mark" src="assets/images/logo-light.png" alt="Знак книжного магазина «Знание»" width="260" height="130"></a><p>Книжный магазин для тех, кто любит читать, учиться и открывать новое.</p></div>
-        <div><h2>Покупателям</h2><ul><li><a href="index.html">Каталог</a></li><li><a href="favorites.html">Избранное</a></li><li><a href="cart.html">Корзина</a></li><li><a href="info.html">Оплата и доставка</a></li></ul></div>
-        <div><h2>О проекте</h2><ul><li><a href="about.html">О нас</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="about.html#feedback">Обратная связь</a></li><li><a href="../README.md">Документация</a></li></ul></div>
+        <div><a class="brand brand--compact" href="main.html" aria-label="Знание — на главную"><img class="brand__mark" src="assets/images/logo-light.webp" alt="Знак книжного магазина «Знание»" width="260" height="130"></a><p>Книжный магазин для тех, кто любит читать, учиться и открывать новое.</p></div>
+        <div><h2>Покупателям</h2><ul><li><a href="/catalog">Каталог</a></li><li><a href="favorites.html">Избранное</a></li><li><a href="cart.html">Корзина</a></li><li><a href="info.html">Оплата и доставка</a></li></ul></div>
+        <div><h2>О проекте</h2><ul><li><a href="about.html">О нас</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="/about/contacts#feedback">Обратная связь</a></li><li><a href="../README.md">Документация</a></li></ul></div>
         <div><h2>Связь</h2><ul><li><a href="tel:88005553535">8 (800) 555-35-35</a></li><li><a href="mailto:info@znanie-book.ru">info@znanie-book.ru</a></li><li><a href="https://vk.com/znanie_books">ВКонтакте</a> · <a href="https://t.me/znanie_books">Telegram</a></li></ul></div>
       </div>
       <div class="container site-footer__bottom"><span>© 2026 «Знание»</span><span>Читайте, учитесь, открывайте новое</span></div>
@@ -334,10 +336,22 @@
         : emptyState("Ничего не найдено", "Попробуйте изменить диапазон, жанр или сбросить фильтры.", '<button class="button button--secondary" type="button" data-reset-filters>Сбросить фильтры</button>');
     };
 
-    form.addEventListener("input", render);
-    sort?.addEventListener("change", render);
+    let filterTimer;
+    form.addEventListener("input", (event) => {
+      clearTimeout(filterTimer);
+      if (event.target.type === "number") {
+        filterTimer = setTimeout(render, 180);
+      } else {
+        render();
+      }
+    });
+    sort?.addEventListener("change", () => {
+      clearTimeout(filterTimer);
+      render();
+    });
     document.addEventListener("click", (event) => {
       if (event.target.closest("[data-reset-filters]")) {
+        clearTimeout(filterTimer);
         form.reset();
         if (sort) sort.value = "rating-desc";
         render();
@@ -366,7 +380,7 @@
     const result = filterBooks({ query, genre: "", yearFrom: 0, yearTo: 9999, priceFrom: 0, priceTo: Number.MAX_SAFE_INTEGER, sort: "rating-desc" });
     $("#search-count").textContent = query ? `Найдено: ${result.length}` : "Введите запрос в строке поиска";
     root.innerHTML = query
-      ? (result.length ? result.map(bookCard).join("") : emptyState("Ничего не найдено", "Проверьте написание или попробуйте другой запрос.", '<a class="button" href="index.html">Открыть каталог</a>'))
+      ? (result.length ? result.map(bookCard).join("") : emptyState("Ничего не найдено", "Проверьте написание или попробуйте другой запрос.", '<a class="button" href="/catalog">Открыть каталог</a>'))
       : emptyState("Поиск ждёт запрос", "Введите название книги, автора или жанр в строке сверху.");
   }
 
@@ -376,12 +390,12 @@
     const id = new URLSearchParams(location.search).get("id") || books[0]?.id;
     const book = getBook(id);
     if (!book) {
-      root.innerHTML = emptyState("Книга не найдена", "Возможно, ссылка устарела.", '<a class="button" href="index.html">Вернуться в каталог</a>');
+      root.innerHTML = emptyState("Книга не найдена", "Возможно, ссылка устарела.", '<a class="button" href="/catalog">Вернуться в каталог</a>');
       return;
     }
     document.title = `${book.title} — Знание`;
     const favorite = getFavorites().includes(book.id);
-    root.innerHTML = `<div class="breadcrumbs"><a href="main.html">Главная</a><span>·</span><a href="index.html">Каталог</a><span>·</span><span aria-current="page">${escapeHTML(book.title)}</span></div>
+    root.innerHTML = `<div class="breadcrumbs"><a href="main.html">Главная</a><span>·</span><a href="/catalog">Каталог</a><span>·</span><span aria-current="page">${escapeHTML(book.title)}</span></div>
       <div class="product-layout">
         <div class="product-gallery"><div class="product-gallery__main"><img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" width="600" height="840"></div></div>
         <div class="product-info">
@@ -411,13 +425,13 @@
     const cart = getCart();
     const items = Object.entries(cart).map(([id, quantity]) => ({ book: getBook(id), quantity: Number(quantity) })).filter((item) => item.book && item.quantity > 0);
     if (!items.length) {
-      root.innerHTML = emptyState("Корзина пока пуста", "Соберите собственную полку — в каталоге уже 31 разная книга.", '<a class="button" href="index.html">Перейти в каталог</a>');
-      summary.innerHTML = `<h2>Итого</h2><div class="summary-row summary-row--total"><span>Сумма</span><strong>${formatPrice(0)}</strong></div><a class="button" href="index.html">Выбрать книги</a>`;
+      root.innerHTML = emptyState("Корзина пока пуста", "Выберите книги в каталоге.", '<a class="button" href="/catalog">Перейти в каталог</a>');
+      summary.innerHTML = `<h2>Итого</h2><div class="summary-row summary-row--total"><span>Сумма</span><strong>${formatPrice(0)}</strong></div><a class="button" href="/catalog">Выбрать книги</a>`;
       return;
     }
     root.innerHTML = items.map(({ book, quantity }) => `<article class="cart-item">
-      <a class="cart-item__cover" href="product.html?id=${encodeURIComponent(book.id)}"><img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" width="120" height="170"></a>
-      <div><h3><a href="product.html?id=${encodeURIComponent(book.id)}">${escapeHTML(book.title)}</a></h3><p class="muted">${escapeHTML(book.author)}</p><div class="quantity" aria-label="Количество"><button type="button" data-cart-change="${book.id}" data-delta="-1" aria-label="Уменьшить">−</button><span>${quantity}</span><button type="button" data-cart-change="${book.id}" data-delta="1" aria-label="Увеличить">+</button></div></div>
+      <a class="cart-item__cover" href="/catalog/${encodeURIComponent(book.genre)}/${encodeURIComponent(book.id)}"><img src="${escapeHTML(coverSource(book))}" alt="${escapeHTML(coverAlt(book))}" width="120" height="170"></a>
+      <div><h3><a href="/catalog/${encodeURIComponent(book.genre)}/${encodeURIComponent(book.id)}">${escapeHTML(book.title)}</a></h3><p class="muted">${escapeHTML(book.author)}</p><div class="quantity" aria-label="Количество"><button type="button" data-cart-change="${book.id}" data-delta="-1" aria-label="Уменьшить">−</button><span>${quantity}</span><button type="button" data-cart-change="${book.id}" data-delta="1" aria-label="Увеличить">+</button></div></div>
       <div class="cart-item__actions"><strong>${formatPrice(book.price * quantity)}</strong><br><button class="button button--danger button--small" type="button" data-cart-remove="${book.id}">Удалить</button></div>
     </article>`).join("");
     const subtotal = items.reduce((total, item) => total + item.book.price * item.quantity, 0);
@@ -457,7 +471,7 @@
     const collection = getFavorites().map(getBook).filter(Boolean);
     root.innerHTML = collection.length
       ? collection.map(bookCard).join("")
-      : emptyState("Список избранного пуст", "Нажимайте на сердечко в карточках, чтобы сохранять книги.", '<a class="button" href="index.html">Открыть каталог</a>');
+      : emptyState("Список избранного пуст", "Нажимайте на сердечко в карточках, чтобы сохранять книги.", '<a class="button" href="/catalog">Открыть каталог</a>');
   }
 
   function initFavorites() {
@@ -544,7 +558,7 @@
     }
 
     if (!items.length) {
-      summary.innerHTML = '<h2>Ваш заказ</h2><p class="muted">Корзина пуста.</p><a class="button" href="/site/index.html">Вернуться в каталог</a>';
+      summary.innerHTML = '<h2>Ваш заказ</h2><p class="muted">Корзина пуста.</p><a class="button" href="/catalog">Вернуться в каталог</a>';
       return;
     }
 
@@ -565,6 +579,18 @@
       data.set("Input.CartJson", JSON.stringify(Object.fromEntries(items.map(({book, quantity}) => [book.id, quantity]))));
       data.set("Input.ExpectedTotal", total.toFixed(2));
 
+      let savedForThisBrowser = false;
+      try {
+        const savedKeys = readJSON("znanie-order-keys-v1", []);
+        if (!Array.isArray(savedKeys)) throw new Error("Invalid order list");
+        const requestId = data.get("Input.RequestId");
+        if (!savedKeys.includes(requestId)) savedKeys.push(requestId);
+        writeJSON("znanie-order-keys-v1", savedKeys);
+        savedForThisBrowser = true;
+      } catch {
+        // The order can still be placed if browser storage is unavailable.
+      }
+
       let accepted = false;
       try {
         const response = await fetch(form.action, { method: "POST", body: data });
@@ -584,12 +610,18 @@
           heading.textContent = `Заказ № ${result.number} принят`;
           heading.tabIndex = -1;
           const note = document.createElement("p");
-          note.textContent = "Сотрудник магазина свяжется с вами по указанным контактам.";
+          note.textContent = savedForThisBrowser
+            ? "Статус заказа доступен в разделе «Мои заказы» в этом браузере."
+            : "Сохранить заказ в этом браузере не удалось. Запишите номер заказа.";
+          const ordersLink = document.createElement("a");
+          ordersLink.href = "/orders";
+          ordersLink.textContent = "Мои заказы";
+          ordersLink.className = "button button--secondary";
           const link = document.createElement("a");
-          link.href = "/site/index.html";
+          link.href = "/catalog";
           link.textContent = "Вернуться в каталог";
           link.className = "button";
-          receipt.append(heading, note, link);
+          receipt.append(heading, note, ordersLink, link);
           form.replaceWith(receipt);
           heading.focus();
         }
@@ -610,7 +642,7 @@
 
   function initGenreLinks() {
     $$('[data-genre-links]').forEach((root) => {
-      root.innerHTML = genres.map((genre, index) => `<a class="category-card" href="category.html?genre=${encodeURIComponent(genre.id)}"><span class="category-card__number">0${index + 1}</span><h3>${escapeHTML(genre.label)}</h3><p class="muted">${escapeHTML(genre.description)}</p></a>`).join("");
+      root.innerHTML = genres.map((genre, index) => `<a class="category-card" href="/catalog/${encodeURIComponent(genre.id)}"><span class="category-card__number">0${index + 1}</span><h3>${escapeHTML(genre.label)}</h3><p class="muted">${escapeHTML(genre.description)}</p></a>`).join("");
     });
   }
 

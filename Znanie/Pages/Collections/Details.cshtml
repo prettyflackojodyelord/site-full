@@ -17,9 +17,9 @@
                 {
                     <p class="muted">@Model.Collection.Description</p>
                 }
-                <p class="muted">@Model.Books.Count книг</p>
+                <p class="muted">@CatalogText.Count(Model.Books.Count)</p>
             </div>
-            <a class="text-link" href="/">На главную</a>
+            <a class="text-link" href="/catalog">Весь каталог</a>
         </div>
         @if (Model.Books.Count == 0)
         {
